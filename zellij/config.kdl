@@ -3,7 +3,7 @@
 default_layout "warp"
 default_mode "locked"
 default_shell "/bin/zsh"
-theme "high-ocean"
+theme "night-violet"
 pane_frames false
 styled_underlines true
 auto_layout true
@@ -49,24 +49,19 @@ keybinds {
 }
 
 themes {
-    high-ocean {
-        fg "#e3e7ea"
-        bg "#2b3a48"
-        black "#16212b"
-        red "#ec8a7a"
-        green "#9bcf86"
-        yellow "#e3c07a"
-        blue "#78b2e8"
-        magenta "#c39be0"
-        cyan "#6fcfc4"
-        white "#c9d1d8"
-        orange "#e3c07a"
+    // Legacy theme keys. zellij draws pane borders in "green" (focused) and
+    // "orange" (highlight), so those are the subtle violet border colors here.
+    night-violet {
+        fg "#e8e4f6"
+        bg "#261f42"
+        black "#0e0b1a"
+        red "#f87171"
+        green "#342b55"
+        yellow "#facc15"
+        blue "#60a5fa"
+        magenta "#a77bf3"
+        cyan "#2dd4bf"
+        white "#e8e4f6"
+        orange "#4a3d78"
     }
-}
-terminal {
-    font_weight 500
-    cursor_style "block"
-    cursor_blink true
-    startup_mode "windowed"
-    terminal_requests "existing_session"
 }
