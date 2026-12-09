@@ -38,11 +38,19 @@ const TRACK: Rgb = (0x3a, 0x33, 0x58);
 
 const TICK: f64 = 1.0;
 const HISTORY: usize = 60; // CPU samples kept for the graph (one per column)
-const CARD_ROWS: usize = 3; // title, subtitle, gap
+const CARD_ROWS: usize = 4; // top border, title, subtitle, bottom border
+const CARD_IDLE_BG: Rgb = (0x19, 0x15, 0x2b);
+const CARD_IDLE_EDGE: Rgb = (0x2c, 0x25, 0x47);
+const CARD_HOVER_EDGE: Rgb = (0x45, 0x3a, 0x6e);
+const CARD_ACTIVE_EDGE: Rgb = (0x6a, 0x58, 0xa8);
+const TILE: Rgb = (0x2d, 0x26, 0x4b);
+const TILE_ACTIVE: Rgb = (0x3a, 0x30, 0x62);
+const TOOLTIP_BG: Rgb = (0x0f, 0x0d, 0x1c);
 
 #[derive(Default)]
 struct Card {
     position: usize,
+    tab_id: usize,
     active: bool,
     title: String,
     subtitle: String,
@@ -73,6 +81,7 @@ struct State {
     cards: Vec<Card>,
     hits: Vec<(usize, usize, usize)>, // first row, last row, tab position
     plus: Option<(usize, usize)>,     // row, column of the + button
+    close: Option<(usize, usize, usize)>, // row, column, tab id of the hovered card's ×
     active_cwd: Option<PathBuf>,
     home: String,
     hovered: Option<usize>,
@@ -306,6 +315,13 @@ impl State {
                         return false;
                     }
                 }
+                if let Some((row, x, id)) = self.close {
+                    if line as usize == row && (col == x || col + 1 == x || col == x + 1) {
+                        close_tab_with_id(id as u64);
+                        self.hovered = None;
+                        return true;
+                    }
+                }
                 if let Some(pos) = self.card_at(line) {
                     switch_tab_to(pos as u32 + 1);
                 }
@@ -336,22 +352,20 @@ impl State {
         }
         let w = cols - 1; // keep one column clear next to the pane border
 
-        // Header: "◆ SESSIONS 2 ──────── +"
+        // Header: "SESSIONS ▐2▌              +"
         let h = &mut out[1];
-        h.text(2, "\u{f0328}", PURPLE, CLEAR, false);
-        h.text(4, "SESSIONS", SUB, CLEAR, true);
+        h.text(2, "SESSIONS", MUTED, CLEAR, true);
         let count = self.cards.len().to_string();
-        h.text(13, &count, PURPLE, CLEAR, true);
-        let rule_from = 14 + count.len();
-        let plus_x = w.saturating_sub(2);
-        for c in rule_from + 1..plus_x.saturating_sub(1) {
-            h.cell(c, "─", DIM, CLEAR, false);
-        }
-        h.text(plus_x, "\u{f0415}", PURPLE, CLEAR, true);
+        h.cell(11, "▐", TILE, CLEAR, false);
+        h.text(12, &count, SUB, TILE, true);
+        h.cell(12 + count.len(), "▌", TILE, CLEAR, false);
+        let plus_x = w.saturating_sub(3);
+        h.text(plus_x, "\u{f0415}", SUB, CLEAR, false);
         self.plus = Some((1, plus_x));
 
         // Bottom sections, dropped in order when the window is short
         let bottom = self.bottom_sections(w, rows.saturating_sub(3 + CARD_ROWS * 2));
+        self.close = None;
         let bottom_top = rows - bottom.len();
         for (i, line) in bottom.into_iter().enumerate() {
             out[bottom_top + i] = line;
@@ -364,14 +378,34 @@ impl State {
         let active_idx = self.cards.iter().position(|c| c.active).unwrap_or(0);
         let start = if active_idx < fit { 0 } else { active_idx + 1 - fit };
         let mut y = first;
+        let mut tooltip: Option<(usize, String, &'static str, Rgb)> = None;
         for card in self.cards.iter().skip(start).take(fit) {
-            if y + 2 > bottom_top {
+            if y + CARD_ROWS > bottom_top {
                 break;
             }
-            let hovered = self.hovered == Some(card.position) && !card.active;
-            draw_card(&mut out[y..y + 2], card, 1, w - 1, hovered);
-            self.hits.push((y, y + 1, card.position));
+            let hovered = self.hovered == Some(card.position);
+            let truncated = draw_card(&mut out[y..y + CARD_ROWS], card, 1, w - 1, hovered);
+            self.hits.push((y, y + CARD_ROWS - 1, card.position));
+            if hovered && !card.active {
+                self.close = Some((y + 1, w - 3, card.tab_id));
+            }
+            if hovered && truncated {
+                tooltip = Some((y.saturating_sub(1), card.title.clone(), card.icon, card.icon_color));
+            }
             y += CARD_ROWS;
+        }
+        // Full title above a hovered card whose name was cut off
+        if let Some((row, title, icon, color)) = tooltip {
+            let text = truncate(&title, w.saturating_sub(6));
+            let tw = UnicodeWidthStr::width(text.as_str()) + 4;
+            let l = &mut out[row];
+            l.cell(1, "▐", TOOLTIP_BG, CLEAR, false);
+            for c in 2..2 + tw {
+                l.cell(c, " ", TEXT, TOOLTIP_BG, false);
+            }
+            l.cell(3, icon, color, TOOLTIP_BG, false);
+            l.text(5, &text, TEXT, TOOLTIP_BG, false);
+            l.cell(2 + tw, "▌", TOOLTIP_BG, CLEAR, false);
         }
         if start > 0 {
             out[2].text(4, &format!("▲ {} more", start), MUTED, CLEAR, false);
@@ -619,42 +653,89 @@ fn make_card(tab: &TabInfo, cwd: Option<PathBuf>, argv: &[String], raw_title: &s
     };
 
     let program = if shell_idle { String::new() } else { program };
-    Card { position: tab.position, active: tab.active, title, subtitle, icon, icon_color, status, program, ..Default::default() }
+    Card { position: tab.position, tab_id: tab.tab_id, active: tab.active, title, subtitle, icon, icon_color, status, program, ..Default::default() }
 }
 
-/// Two rows: "● <icon> title  #N" / "  in folder  2m 05s".
-fn draw_card(rows: &mut [Line], card: &Card, x0: usize, x1: usize, hovered: bool) {
-    let bg = if card.active { CARD_BG } else if hovered { HOVER_BG } else { CLEAR };
-    for r in rows.iter_mut() {
+/// A bordered card, four rows tall:
+///
+///   ╭──────•────────────────────╮
+///   │ ▐✳▌  Project worktree c… ⌘1│
+///   │ ▐ ▌  in rihlati       2m 05s│
+///   ╰───────────────────────────╯
+///
+/// Returns true when the title had to be cut short.
+fn draw_card(rows: &mut [Line], card: &Card, x0: usize, x1: usize, hovered: bool) -> bool {
+    let (bg, edge, tile) = if card.active {
+        (CARD_BG, CARD_ACTIVE_EDGE, TILE_ACTIVE)
+    } else if hovered {
+        (HOVER_BG, CARD_HOVER_EDGE, TILE)
+    } else {
+        (CARD_IDLE_BG, CARD_IDLE_EDGE, TILE)
+    };
+    let last = rows.len() - 1;
+    for (i, r) in rows.iter_mut().enumerate() {
         for c in x0..=x1 {
-            r.cell(c, " ", TEXT, bg, false);
-        }
-        if card.active {
-            r.cell(x0, "▌", PURPLE, bg, false); // accent bar
+            let ch = match (i, c) {
+                (0, c) if c == x0 => "╭",
+                (0, c) if c == x1 => "╮",
+                (i, c) if i == last && c == x0 => "╰",
+                (i, c) if i == last && c == x1 => "╯",
+                (0, _) => "─",
+                (i, _) if i == last => "─",
+                (_, c) if c == x0 || c == x1 => "│",
+                _ => " ",
+            };
+            let cell_bg = if i == 0 || i == last || c == x0 || c == x1 { CLEAR } else { bg };
+            r.cell(c, ch, edge, cell_bg, false);
         }
     }
-    let (l1, l2) = rows.split_at_mut(1);
-    let (l1, l2) = (&mut l1[0], &mut l2[0]);
+    if card.active && x0 > 0 {
+        rows[1].cell(x0 - 1, "▌", PURPLE, CLEAR, false);
+        rows[2].cell(x0 - 1, "▌", PURPLE, CLEAR, false);
+    }
 
+    // Icon tile, two rows tall, with the status dot on the border above its corner
+    let tx = x0 + 2;
+    for r in 1..=2 {
+        for c in tx..tx + 4 {
+            rows[r].cell(c, " ", TEXT, tile, false);
+        }
+    }
+    rows[1].cell(tx + 1, card.icon, card.icon_color, tile, false);
     if let Some(color) = card.status {
-        l1.cell(x0 + 2, "•", color, bg, true);
+        rows[0].cell(tx + 4, "•", color, CLEAR, true);
     }
-    l1.cell(x0 + 4, card.icon, card.icon_color, bg, false);
 
-    let badge = format!("#{}", card.position + 1);
-    let bw = UnicodeWidthStr::width(badge.as_str());
-    l1.text(x1 - bw, &badge, if card.active { SUB } else { MUTED }, bg, false);
-    let tx = x0 + 6;
-    let title = truncate(&card.title, (x1 - bw).saturating_sub(tx + 1));
-    l1.text(tx, &title, if card.active { TEXT } else { SUB }, bg, card.active);
+    // Right side: ⌘N badge on the active card, × on a hovered one
+    let right_w = if card.active && card.position < 9 {
+        let badge = format!("⌘{}", card.position + 1);
+        let bw = UnicodeWidthStr::width(badge.as_str());
+        let bx = x1 - 2 - bw;
+        rows[1].cell(bx - 1, "▐", tile, bg, false);
+        rows[1].text(bx, &badge, SUB, tile, false);
+        rows[1].cell(bx + bw, "▌", tile, bg, false);
+        bw + 4
+    } else if hovered {
+        rows[1].text(x1 - 2, "×", SUB, bg, true);
+        3
+    } else {
+        1
+    };
+
+    let tx = tx + 6;
+    let title_max = (x1 - right_w).saturating_sub(tx + 1);
+    let title = truncate(&card.title, title_max);
+    let cut = title != card.title;
+    rows[1].text(tx, &title, if card.active { TEXT } else { SUB }, bg, true);
 
     let elapsed = card.running_since.map(|t| fmt_elapsed(now().saturating_sub(t))).unwrap_or_default();
     let ew = UnicodeWidthStr::width(elapsed.as_str());
-    let sub_end = if ew > 0 { x1 - ew - 1 } else { x1 };
-    l2.text(tx, &truncate(&card.subtitle, sub_end.saturating_sub(tx)), if card.active { SUB } else { MUTED }, bg, false);
+    let sub_end = if ew > 0 { x1 - ew - 2 } else { x1 - 1 };
+    rows[2].text(tx, &truncate(&card.subtitle, sub_end.saturating_sub(tx)), if card.active { SUB } else { MUTED }, bg, false);
     if ew > 0 {
-        l2.text(x1 - ew, &elapsed, card.status.unwrap_or(SUB), bg, false);
+        rows[2].text(x1 - 1 - ew, &elapsed, card.status.unwrap_or(SUB), bg, false);
     }
+    cut
 }
 
 /// Claude Code titles start with ✳ or a braille spinner frame.
@@ -986,7 +1067,7 @@ mod tests {
         let mut st = State {
             cards: vec![
                 Card { position: 0, active: true, title: "abuauf".into(), subtitle: "in ~/work/mitch/php".into(), icon: "\u{f489}", icon_color: SUB, status: Some(PURPLE), ..Default::default() },
-                Card { position: 1, active: false, title: "Fix login flow".into(), subtitle: "in rihlati".into(), icon: "✳", icon_color: CLAUDE, status: Some(GREEN), running_since: Some(now() - 135), ..Default::default() },
+                Card { position: 1, active: false, title: "Project worktree cleanup".into(), subtitle: "in rihlati".into(), icon: "✳", icon_color: CLAUDE, status: Some(GREEN), running_since: Some(now() - 135), ..Default::default() },
             ],
             git: parse_git("# branch.head main\n# branch.ab +1 -0\n1 .M N... 100644 100644 100644 abc def src/main.rs\n? notes.txt\n1 A. N... 000000 100644 100644 abc def install.sh\n").map(|mut g| { g.last_subject = "Add Ghostty + zellij setup".into(); g.last_when = short_age("12 minutes ago"); g }),
             cpu: (0..64).map(|i| (30.0 + 25.0 * ((i as f32) / 5.0).sin() + ((i * 7) % 11) as f32) as u8).collect(),
@@ -997,6 +1078,7 @@ mod tests {
             home: "/Users/me".into(),
             ..Default::default()
         };
+        st.hovered = Some(1);
         let mut buf = String::new();
         for l in st.draw_sidebar(38, 33) {
             l.render(&mut buf);
