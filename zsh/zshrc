@@ -32,42 +32,18 @@ else
   autoload -Uz compinit && compinit   # Oh My Zsh normally runs this
 fi
 
+# Inside zellij (Ghostty sidebar): name tabs by current folder, not user@host.
+if [[ -n $ZELLIJ ]]; then
+  ZSH_THEME_TERM_TAB_TITLE_IDLE="%1~"
+  ZSH_THEME_TERM_TITLE_IDLE="%1~"
+fi
+
 # ── History ──────────────────────────────────────────────────────────────────
 HISTSIZE=100000
 SAVEHIST=100000
 setopt HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS
 
-# ── PHP (Laravel Herd) ───────────────────────────────────────────────────────
-
-# Herd injected PHP binary.
-export PATH="$HOME/Library/Application Support/Herd/bin/":$PATH
-
-# Herd injected PHP 8.6 configuration.
-export HERD_PHP_86_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/86"
-
-# Herd injected PHP 8.5 configuration.
-export HERD_PHP_85_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/85/"
-
-# Herd injected PHP 8.4 configuration.
-export HERD_PHP_84_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/84/"
-
-# Herd injected PHP 8.3 configuration.
-export HERD_PHP_83_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/83/"
-
-# Herd injected PHP 8.2 configuration.
-export HERD_PHP_82_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/82/"
-
-# Herd injected PHP 8.1 configuration.
-export HERD_PHP_81_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/81/"
-
-# Herd injected PHP 8.0 configuration.
-export HERD_PHP_80_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/80/"
-
-# Herd injected PHP 7.4 configuration.
-export HERD_PHP_74_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/74/"
-
-# ── Databases / containers ───────────────────────────────────────────────────
-export PATH=/Users/Shared/DBngin/mysql/8.4.2/bin:$PATH
+# ── Containers ───────────────────────────────────────────────────────────────
 
 # Docker Desktop's bin dir holds docker-credential-desktop, which config.json's
 # "credsStore": "desktop" invokes on every registry pull. Homebrew's docker CLI
@@ -76,7 +52,7 @@ export PATH=/Users/Shared/DBngin/mysql/8.4.2/bin:$PATH
 export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
 
 # ── Ruby / CocoaPods (Homebrew) ──────────────────────────────────────────────
-# Kept after Herd/DBngin/Docker so Homebrew's ruby, pod, mysql and docker win.
+# Kept after Docker so Homebrew's ruby, pod, mysql and docker win.
 if [[ -x $HOMEBREW_PREFIX/bin/pod ]]; then
   export PATH="$HOMEBREW_PREFIX/bin:$PATH"
 fi

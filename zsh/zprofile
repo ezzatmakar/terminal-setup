@@ -1,8 +1,9 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/ezzatmakar/.docker/bin"
+# End of Docker Desktop section.
+
 # ~/.zprofile — login-shell environment (runs before ~/.zshrc)
 
-# The following lines were added by Docker Desktop to add commands to your PATH.
-export PATH="$PATH:$HOME/.docker/bin"
-# End of Docker Desktop section.
 
 # Homebrew: /opt/homebrew on Apple Silicon, /usr/local on Intel
 for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
@@ -27,3 +28,6 @@ if [[ -d $HOME/Library/Android/sdk ]]; then
   export ANDROID_SDK_ROOT="$ANDROID_HOME"
   export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 fi
+
+# Hermes Agent command
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
