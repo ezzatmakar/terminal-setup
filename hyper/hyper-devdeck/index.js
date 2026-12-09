@@ -169,6 +169,9 @@ function gitStatus(dir, cb) {
   );
 }
 
+// Pixel cat under the stats; made from ../../pet/sprite.txt by pet/build.py.
+const PET_URL = `file://${encodeURI(require('path').join(__dirname, 'pet.gif'))}`;
+
 function systemLoad() {
   try {
     const os = require('os');
@@ -350,6 +353,8 @@ body.dd-on & .terms_terms.terms_terms { margin-top: 0 !important; left: var(--dd
 .dd-clean { color: var(--dd-green); }
 .dd-sync { color: var(--dd-cyan); }
 .dd-meter { flex: 1 1 auto; height: 4px; border-radius: 4px; background: var(--dd-surface); overflow: hidden; }
+.dd-pet { display: flex; justify-content: center; padding: 6px 0 2px; }
+.dd-pet img { width: 64px; height: 48px; image-rendering: pixelated; opacity: .9; }
 .dd-meter > i { display: block; height: 100%; border-radius: 4px; transition: width .6s ease; }
 .dd-actions { display: flex; gap: 2px; margin: 2px -6px 0; }
 .dd-actions .dd-btn:last-child { margin-left: auto; }
@@ -357,7 +362,7 @@ body.dd-on & .terms_terms.terms_terms { margin-top: 0 !important; left: var(--dd
 /* Collapsed (icons only) */
 body.dd-collapsed & .dd-text, body.dd-collapsed & .dd-kbd, body.dd-collapsed & .dd-close,
 body.dd-collapsed & .dd-label, body.dd-collapsed & .dd-clock, body.dd-collapsed & .dd-foot .v,
-body.dd-collapsed & .dd-meter, body.dd-collapsed & .dd-row-git { display: none !important; }
+body.dd-collapsed & .dd-meter, body.dd-collapsed & .dd-row-git, body.dd-collapsed & .dd-pet { display: none !important; }
 body.dd-collapsed & .dd-head { justify-content: center; padding: 6px 0; }
 body.dd-collapsed & .dd-head .dd-btn { margin-left: 0; }
 body.dd-collapsed & .dd-tab { justify-content: center; padding: 8px 0; }
@@ -545,6 +550,10 @@ exports.decorateTabs = (Tabs, { React }) => {
           h('span', { className: 'i' }, G.cpu),
           h('span', { className: 'dd-meter' }, h('i', { style: { width: `${Math.max(3, sys.pct)}%`, background: color } })),
           h('span', { className: 'v' }, `${sys.load.toFixed(1)}`)));
+      }
+      if (options().showPet !== false) {
+        rows.push(h('div', { className: 'dd-pet', key: 'pet' },
+          h('img', { src: PET_URL, alt: '', draggable: false })));
       }
       rows.push(h('div', { className: 'dd-actions', key: 'actions' },
         h('button', { className: 'dd-btn', title: 'Split right (⌘D)', onClick: this.action('pane:splitRight') }, G.splitRight),

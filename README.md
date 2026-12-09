@@ -16,7 +16,8 @@ Everything uses the same **Dracula** colors and **FiraCode Nerd Font** icons.
 | `zsh/zshrc`, `zsh/zprofile` | `~/.zshrc`, `~/.zprofile` | Oh My Zsh, fast nvm loading, fzf, zoxide, direnv |
 | `ghostty/` | `~/.config/ghostty/` | [Ghostty](https://ghostty.org) config: Maple Mono NF, night-violet theme (High Ocean colors on a deep indigo background), moon wallpaper, ⌘ shortcuts that drive zellij, a ⌃\` drop-down window. Every window starts zellij |
 | `zellij/config.kdl`, `zellij/layouts/warp.kdl` | `~/.config/zellij/` | [zellij](https://zellij.dev) inside Ghostty: starts locked so shell and Claude Code keys pass through (⌃G unlocks), top bar from [zjstatus](https://github.com/dj95/zjstatus), sidebar on the left, status bar at the bottom |
-| `zellij/sidebar/` | `~/.config/zellij/plugins/sidebar.wasm` | Rust plugin for the sidebar and bottom bar: Sessions panel with a card per tab (app icon, title, folder, running time, status dot), System Monitor (CPU/RAM/battery gauges and a CPU graph), Git Status. Rebuild with `cargo build --release` in that folder and copy `target/wasm32-wasip1/release/zellij-sidebar.wasm` to `zellij/plugins/sidebar.wasm` |
+| `zellij/sidebar/` | `~/.config/zellij/plugins/sidebar.wasm` | Rust plugin for the sidebar and bottom bar: Sessions panel with a card per tab (app icon, title, folder, running time, status dot), SYSTEM (CPU/RAM/battery bars, a CPU graph and the pet), GIT (branch, last commit, changed files). Rebuild with `cargo build --release` in that folder and copy `target/wasm32-wasip1/release/zellij-sidebar.wasm` to `zellij/plugins/sidebar.wasm` |
+| `pet/` | both sidebars | Animated pixel cat under the CPU graph. Edit `pet/sprite.txt` (palette + frames); the zellij plugin compiles it in, and `python3 pet/build.py` (needs Pillow) makes `hyper/hyper-devdeck/pet.gif` for Hyper. Hide it in Hyper with `devdeck: { showPet: false }` |
 
 ### Claude Code status line
 

@@ -36,7 +36,8 @@ const CLAUDE: Rgb = (0xec, 0x8a, 0x7a);
 
 const TRACK: Rgb = (0x3a, 0x33, 0x58);
 
-const TICK: f64 = 1.0;
+const TICK: f64 = 0.25; // also the pet's frame time
+const POLL_EVERY: u64 = 8; // ticks between system/git polls (2 s)
 const HISTORY: usize = 60; // CPU samples kept for the graph (one per column)
 const CARD_ROWS: usize = 2; // title, subtitle
 const TILE: Rgb = (0x2d, 0x26, 0x4b);
@@ -139,7 +140,7 @@ impl ZellijPlugin for State {
             }
             Event::Timer(_) => {
                 self.ticks += 1;
-                if self.ticks % 2 == 0 {
+                if self.ticks % POLL_EVERY == 0 {
                     self.poll();
                 }
                 set_timeout(TICK);
@@ -469,6 +470,8 @@ impl State {
             }
         }
 
+        let mut pet = pet_lines(w, self.ticks);
+
         // Assemble, dropping the least important parts first
         loop {
             let mut out = Vec::new();
@@ -477,6 +480,10 @@ impl State {
                 out.extend(graph.iter().cloned());
                 out.push(caption.clone());
             }
+            if !pet.is_empty() {
+                out.push(Line::blank(w));
+                out.extend(pet.iter().cloned());
+            }
             out.push(Line::blank(w));
             out.extend(git.iter().cloned());
             out.extend(git_extra.iter().cloned());
@@ -484,7 +491,9 @@ impl State {
             if out.len() <= max {
                 return out;
             }
-            if !git_extra.is_empty() {
+            if !pet.is_empty() {
+                pet.clear();
+            } else if !git_extra.is_empty() {
                 git_extra.pop();
             } else if !graph.is_empty() {
                 graph.clear();
@@ -722,6 +731,78 @@ fn take_width(s: &str, max: usize) -> String {
         used += cw;
     }
     out
+}
+
+// ── Pet ─────────────────────────────────────────────────────────────────────
+
+/// Shared with the Hyper sidebar, which gets a GIF made from it by pet/build.py.
+const SPRITE: &str = include_str!("../../../pet/sprite.txt");
+
+struct Sprite {
+    frames: Vec<Vec<Vec<Option<Rgb>>>>, // frame, row, column
+    ticks_per_frame: u64,
+}
+
+fn sprite() -> &'static Sprite {
+    static CELL: std::sync::OnceLock<Sprite> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| {
+        let mut palette: BTreeMap<char, Rgb> = BTreeMap::new();
+        let mut frames: Vec<Vec<Vec<Option<Rgb>>>> = Vec::new();
+        let mut fps = 4u64;
+        for line in SPRITE.lines() {
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            if line == "---" {
+                frames.push(Vec::new());
+            } else if let Some(frame) = frames.last_mut() {
+                frame.push(line.chars().map(|c| palette.get(&c).copied()).collect());
+            } else if let Some((key, val)) = line.split_once('=') {
+                if key == "fps" {
+                    fps = val.parse().unwrap_or(4).max(1);
+                } else if let (Some(c), Some(rgb)) = (key.chars().next(), hex(val)) {
+                    palette.insert(c, rgb);
+                }
+            }
+        }
+        let ticks_per_frame = ((1.0 / TICK) as u64 / fps).max(1);
+        Sprite { frames, ticks_per_frame }
+    })
+}
+
+fn hex(v: &str) -> Option<Rgb> {
+    let v = v.strip_prefix('#')?;
+    let n = u32::from_str_radix(v, 16).ok()?;
+    Some(((n >> 16) as u8, (n >> 8) as u8, n as u8))
+}
+
+/// The current frame drawn with half blocks (two pixels per cell), centred.
+fn pet_lines(w: usize, ticks: u64) -> Vec<Line> {
+    let sp = sprite();
+    if sp.frames.is_empty() {
+        return Vec::new();
+    }
+    let frame = &sp.frames[(ticks / sp.ticks_per_frame) as usize % sp.frames.len()];
+    let width = frame.iter().map(Vec::len).max().unwrap_or(0);
+    if width + 2 > w {
+        return Vec::new();
+    }
+    let x0 = (w - width) / 2;
+    let px = |r: usize, c: usize| frame.get(r).and_then(|row| row.get(c)).copied().flatten();
+    (0..(frame.len() + 1) / 2)
+        .map(|cell_row| {
+            let mut l = Line::blank(w);
+            for c in 0..width {
+                match (px(cell_row * 2, c), px(cell_row * 2 + 1, c)) {
+                    (Some(t), Some(b)) => l.cell(x0 + c, "▀", t, b, false),
+                    (Some(t), None) => l.cell(x0 + c, "▀", t, CLEAR, false),
+                    (None, Some(b)) => l.cell(x0 + c, "▄", b, CLEAR, false),
+                    (None, None) => {}
+                }
+            }
+            l
+        })
+        .collect()
 }
 
 /// Claude Code titles start with ✳ or a braille spinner frame.
