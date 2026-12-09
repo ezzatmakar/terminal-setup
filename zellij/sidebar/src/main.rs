@@ -387,16 +387,13 @@ impl State {
     fn bottom_sections(&self, w: usize, max: usize) -> Vec<Line> {
         let mut sys = vec![section(w, "\u{f0430}", "SYSTEM", if self.cpu.is_empty() { MUTED } else { GREEN })];
         let cpu = self.cpu.last().copied();
-        sys.push(Line::blank(w));
         sys.push(meter(w, "\u{f061a}", "CPU", cpu, BLUE, None, true));
-        sys.push(Line::blank(w));
         sys.push(meter(w, "\u{f035b}", "RAM", self.mem, PURPLE, None, true));
         if let Some((p, charging)) = self.battery {
             let icon = if charging { "\u{f0084}" } else { "\u{f0079}" };
-            sys.push(Line::blank(w));
             sys.push(meter(w, icon, "BAT", Some(p), TEAL, if charging { Some("⚡") } else { None }, false));
         }
-        let mut graph = area_graph(&self.cpu, w - 3, 3);
+        let mut graph = area_graph(&self.cpu, w - 3, 2);
         let mut caption = Line::blank(w);
         caption.text(2, "CPU · last 2 min", MUTED, CLEAR, false);
 
@@ -465,7 +462,6 @@ impl State {
             let mut out = Vec::new();
             out.extend(sys.iter().cloned());
             if !graph.is_empty() {
-                out.push(Line::blank(w));
                 out.extend(graph.iter().cloned());
                 out.push(caption.clone());
             }
