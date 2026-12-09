@@ -1,10 +1,9 @@
 //! Night-violet session sidebar and status bar for zellij.
 //!
 //! One plugin, two modes (layout option `mode "bar"` picks the second):
-//! - sidebar: rounded "Sessions" panel with a card per tab, then "System Monitor"
-//!   (three arc gauges over a CPU graph) and "Git Status" panels at the bottom.
-//!   Space between panels is left transparent so the terminal's background
-//!   image shows through.
+//! - sidebar: a card per tab at the top; SYSTEM (CPU/RAM/battery bars and a
+//!   CPU graph) and GIT (branch, last commit, changed files) at the bottom.
+//!   No background is painted, so the terminal's wallpaper shows through.
 //! - bar: one full-width line with folder, branch, clean state, CPU, RAM,
 //!   battery and the shell version.
 
@@ -18,7 +17,6 @@ type Rgb = (u8, u8, u8);
 
 /// Marker for "no background": the terminal's own background (and image) shows.
 const CLEAR: Rgb = (1, 2, 3);
-const PANEL_BG: Rgb = (0x15, 0x12, 0x24);
 const BAR_BG: Rgb = (0x15, 0x12, 0x24);
 const BORDER: Rgb = (0x34, 0x2b, 0x55);
 const CARD_BG: Rgb = (0x26, 0x1f, 0x42);
@@ -36,10 +34,11 @@ const ORANGE: Rgb = (0xfb, 0x92, 0x3c);
 const RED: Rgb = (0xf8, 0x71, 0x71);
 const CLAUDE: Rgb = (0xec, 0x8a, 0x7a);
 
+const TRACK: Rgb = (0x24, 0x1e, 0x3c);
+
 const TICK: f64 = 1.0;
-const HISTORY: usize = 64; // CPU samples kept for the graph (two per braille column)
-const SYSTEM_ROWS: usize = 9;
-const GIT_ROWS: usize = 5;
+const HISTORY: usize = 60; // CPU samples kept for the graph (one per column)
+const CARD_ROWS: usize = 3; // title, subtitle, gap
 
 #[derive(Default)]
 struct Card {
@@ -61,6 +60,9 @@ struct Git {
     ahead: u32,
     behind: u32,
     changed: u32,
+    files: Vec<(char, String)>, // status letter, path
+    last_subject: String,
+    last_when: String,
 }
 
 #[derive(Default)]
@@ -142,7 +144,21 @@ impl ZellijPlugin for State {
             Event::RunCommandResult(code, stdout, _stderr, ctx) => {
                 let out = String::from_utf8_lossy(&stdout).to_string();
                 match ctx.get("kind").map(String::as_str) {
-                    Some("git") => self.git = if code == Some(0) { parse_git(&out) } else { None },
+                    Some("git") => {
+                        let (subject, when) = self.git.as_ref().map(|g| (g.last_subject.clone(), g.last_when.clone())).unwrap_or_default();
+                        self.git = if code == Some(0) { parse_git(&out) } else { None };
+                        if let Some(g) = self.git.as_mut() {
+                            g.last_subject = subject;
+                            g.last_when = when;
+                        }
+                    }
+                    Some("gitlog") => {
+                        if let (Some(g), Some(0)) = (self.git.as_mut(), code) {
+                            let mut parts = out.trim().splitn(2, '\u{1f}');
+                            g.last_subject = parts.next().unwrap_or("").to_string();
+                            g.last_when = short_age(parts.next().unwrap_or(""));
+                        }
+                    }
                     Some("sys") => self.parse_sys(&out),
                     Some("shell") => self.shell = out.split_whitespace().take(2).collect::<Vec<_>>().join(" "),
                     _ => {}
@@ -236,6 +252,9 @@ impl State {
         ctx.insert("kind".to_string(), "git".to_string());
         let dir = cwd.to_string_lossy().to_string();
         run_command(&["git", "-C", &dir, "status", "--porcelain=v2", "--branch"], ctx);
+        let mut ctx = BTreeMap::new();
+        ctx.insert("kind".to_string(), "gitlog".to_string());
+        run_command(&["git", "-C", &dir, "log", "-1", "--format=%s%x1f%cr"], ctx);
     }
 
     fn parse_sys(&mut self, out: &str) {
@@ -315,125 +334,156 @@ impl State {
         if cols < 20 || rows < 6 {
             return out;
         }
-        let (x0, x1) = (0, cols - 1); // panel spans x0..=x1
+        let w = cols - 1; // keep one column clear next to the pane border
 
-        // Bottom panels first, so we know how much room the sessions panel has
-        let show_git = rows >= 5 + GIT_ROWS + 1;
-        let show_sys = rows >= 5 + GIT_ROWS + SYSTEM_ROWS + 2;
-        let mut bottom = rows;
-        if show_git {
-            bottom -= GIT_ROWS;
-            self.git_panel(&mut out[bottom..bottom + GIT_ROWS], x0, x1);
+        // Header: "◆ SESSIONS 2 ──────── +"
+        let h = &mut out[1];
+        h.text(2, "\u{f0328}", PURPLE, CLEAR, false);
+        h.text(4, "SESSIONS", SUB, CLEAR, true);
+        let count = self.cards.len().to_string();
+        h.text(13, &count, PURPLE, CLEAR, true);
+        let rule_from = 14 + count.len();
+        let plus_x = w.saturating_sub(2);
+        for c in rule_from + 1..plus_x.saturating_sub(1) {
+            h.cell(c, "─", DIM, CLEAR, false);
         }
-        if show_sys {
-            bottom -= SYSTEM_ROWS + 1;
-            self.system_panel(&mut out[bottom..bottom + SYSTEM_ROWS], x0, x1);
-        }
-
-        // Sessions panel: header, cards, then closes; leaves a gap for the artwork
-        let max_cards = bottom.saturating_sub(1 + 3 + 1) / 2; // gap, top+header+bottom border
-        let fit = max_cards.max(1).min(self.cards.len().max(1));
-        let active_idx = self.cards.iter().position(|c| c.active).unwrap_or(0);
-        let start = if active_idx < fit { 0 } else { active_idx + 1 - fit };
-        let height = 3 + fit.min(self.cards.len()) * 2 + 1; // borders, header, cards, padding
-        let height = height.min(bottom);
-        boxed(&mut out[..height], x0, x1);
-
-        let header = &mut out[1];
-        header.text(x0 + 2, "\u{f0328}", PURPLE, PANEL_BG, false); // layers
-        header.text(x0 + 4, "Sessions", TEXT, PANEL_BG, true);
-        badge(header, x0 + 13, &self.cards.len().to_string(), TEXT, PURPLE, PANEL_BG);
-        let plus_x = x1.saturating_sub(4);
-        header.text(plus_x, "\u{f0415}", SUB, PANEL_BG, false); // plus
+        h.text(plus_x, "\u{f0415}", PURPLE, CLEAR, true);
         self.plus = Some((1, plus_x));
 
-        let mut y = 2;
+        // Bottom sections, dropped in order when the window is short
+        let bottom = self.bottom_sections(w, rows.saturating_sub(3 + CARD_ROWS * 2));
+        let bottom_top = rows - bottom.len();
+        for (i, line) in bottom.into_iter().enumerate() {
+            out[bottom_top + i] = line;
+        }
+
+        // Cards between the header and the bottom sections
+        let first = 3;
+        let room = bottom_top.saturating_sub(first + 1);
+        let fit = (room / CARD_ROWS).max(1);
+        let active_idx = self.cards.iter().position(|c| c.active).unwrap_or(0);
+        let start = if active_idx < fit { 0 } else { active_idx + 1 - fit };
+        let mut y = first;
         for card in self.cards.iter().skip(start).take(fit) {
-            if y + 2 > height - 1 {
+            if y + 2 > bottom_top {
                 break;
             }
             let hovered = self.hovered == Some(card.position) && !card.active;
-            draw_card(&mut out[y..y + 2], card, x0 + 1, x1 - 1, hovered);
+            draw_card(&mut out[y..y + 2], card, 1, w - 1, hovered);
             self.hits.push((y, y + 1, card.position));
-            y += 2;
+            y += CARD_ROWS;
         }
         if start > 0 {
-            out[1].text(x0 + 16, &format!("▲{}", start), MUTED, PANEL_BG, false);
+            out[2].text(4, &format!("▲ {} more", start), MUTED, CLEAR, false);
         }
         let hidden = self.cards.len().saturating_sub(start + fit);
-        if hidden > 0 && height >= 1 {
-            out[height - 1].text(x0 + 3, &format!(" ▼ {} more ", hidden), SUB, PANEL_BG, false);
+        if hidden > 0 && y < bottom_top {
+            out[y].text(4, &format!("▼ {} more", hidden), MUTED, CLEAR, false);
         }
         out
     }
 
-    fn system_panel(&self, rows: &mut [Line], x0: usize, x1: usize) {
-        boxed(rows, x0, x1);
-        rows[1].text(x0 + 2, "\u{f0430}", PURPLE, PANEL_BG, false); // pulse
-        rows[1].text(x0 + 4, "System Monitor", TEXT, PANEL_BG, false);
-        let live = if self.cpu.is_empty() { MUTED } else { GREEN };
-        rows[1].text(x1 - 2, "●", live, PANEL_BG, false);
-
-        // Three arc gauges, 7 columns each
-        let inner = x1 - x0 - 1;
-        let gap = inner.saturating_sub(21) / 4;
+    /// SYSTEM and GIT sections, trimmed to fit `max` rows.
+    fn bottom_sections(&self, w: usize, max: usize) -> Vec<Line> {
+        let mut sys = vec![section(w, "\u{f0430}", "SYSTEM", if self.cpu.is_empty() { MUTED } else { GREEN })];
         let cpu = self.cpu.last().copied();
-        let gauges: [(&str, &str, Option<u8>, Rgb); 3] = [
-            ("\u{f14de}", "CPU", cpu, BLUE),           // rocket
-            ("\u{f061a}", "RAM", self.mem, PURPLE),    // chip
-            (
-                if self.battery.map(|b| b.1).unwrap_or(false) { "\u{f0084}" } else { "\u{f0079}" },
-                "BAT",
-                self.battery.map(|b| b.0),
-                TEAL,
-            ),
-        ];
-        for (i, (icon, label, pct, color)) in gauges.iter().enumerate() {
-            let gx = x0 + 1 + gap + i * (7 + gap);
-            gauge(&mut rows[2..6], gx, icon, label, *pct, *color);
+        sys.push(meter(w, "\u{f061a}", "CPU", cpu, BLUE, None));
+        sys.push(meter(w, "\u{f035b}", "RAM", self.mem, PURPLE, None));
+        if let Some((p, charging)) = self.battery {
+            let icon = if charging { "\u{f0084}" } else { "\u{f0079}" };
+            sys.push(meter(w, icon, "BAT", Some(p), TEAL, if charging { Some("⚡") } else { None }));
         }
+        let mut graph = area_graph(&self.cpu, w - 3, 3);
+        let mut caption = Line::blank(w);
+        caption.text(2, "CPU · last 2 min", MUTED, CLEAR, false);
 
-        // CPU history as a two-row braille line graph, blue fading into purple
-        let graph_w = x1 - x0 - 3;
-        let (top, bottom) = braille_graph(&self.cpu, graph_w);
-        for (i, (t, b)) in top.iter().zip(bottom.iter()).enumerate() {
-            let color = mix(PURPLE, BLUE, i as f32 / graph_w.max(1) as f32);
-            rows[6].cell(x0 + 2 + i, &t.to_string(), color, PANEL_BG, false);
-            rows[7].cell(x0 + 2 + i, &b.to_string(), color, PANEL_BG, false);
-        }
-    }
-
-    fn git_panel(&self, rows: &mut [Line], x0: usize, x1: usize) {
-        boxed(rows, x0, x1);
-        rows[1].text(x0 + 2, "\u{f02a2}", PURPLE, PANEL_BG, false); // git
-        rows[1].text(x0 + 4, "Git Status", TEXT, PANEL_BG, false);
+        let mut git = vec![section(w, "\u{f02a2}", "GIT", match &self.git {
+            Some(g) if g.changed == 0 => GREEN,
+            Some(_) => YELLOW,
+            None => MUTED,
+        })];
+        let mut git_extra: Vec<Line> = Vec::new();
         match &self.git {
             Some(g) => {
-                let dot = if g.changed == 0 { GREEN } else { YELLOW };
-                rows[1].text(x1 - 2, "●", dot, PANEL_BG, false);
-                rows[2].text(x0 + 2, "\u{e725}", PURPLE, PANEL_BG, false);
-                let ab = format!("↑{} ↓{}", g.ahead, g.behind);
-                let ab_w = UnicodeWidthStr::width(ab.as_str());
-                let branch = truncate(&g.branch, x1.saturating_sub(x0 + 8 + ab_w));
-                rows[2].text(x0 + 4, &branch, TEXT, PANEL_BG, false);
-                rows[2].text(x1 - 1 - ab_w, &format!("↑{}", g.ahead), if g.ahead > 0 { GREEN } else { SUB }, PANEL_BG, false);
-                rows[2].text(x1 - 1 - ab_w + UnicodeWidthStr::width(format!("↑{} ", g.ahead).as_str()), &format!("↓{}", g.behind), if g.behind > 0 { YELLOW } else { SUB }, PANEL_BG, false);
+                let mut l = Line::blank(w);
+                l.text(2, "\u{e725}", PURPLE, CLEAR, false);
+                let mut tail = String::new();
+                if g.ahead > 0 { tail.push_str(&format!("↑{}", g.ahead)); }
+                if g.behind > 0 { tail.push_str(&format!("{}↓{}", if tail.is_empty() { "" } else { " " }, g.behind)); }
+                let tw = UnicodeWidthStr::width(tail.as_str());
+                l.text(4, &truncate(&g.branch, w.saturating_sub(7 + tw)), TEXT, CLEAR, true);
+                if tw > 0 {
+                    l.text(w - 1 - tw, &tail, YELLOW, CLEAR, false);
+                }
+                git.push(l);
+
+                let mut l = Line::blank(w);
                 if g.changed == 0 {
-                    rows[3].text(x0 + 2, "\u{f05e0}", GREEN, PANEL_BG, false); // check circle
-                    rows[3].text(x0 + 4, "Clean", GREEN, PANEL_BG, false);
-                    rows[3].text(x0 + 10, "working tree", SUB, PANEL_BG, false);
+                    l.text(2, "✓", GREEN, CLEAR, true);
+                    l.text(4, "clean working tree", GREEN, CLEAR, false);
                 } else {
-                    let n = g.changed;
-                    rows[3].text(x0 + 2, "\u{f0028}", YELLOW, PANEL_BG, false); // alert circle
-                    rows[3].text(x0 + 4, &n.to_string(), YELLOW, PANEL_BG, true);
-                    let w = n.to_string().len();
-                    rows[3].text(x0 + 5 + w, if n == 1 { "file changed" } else { "files changed" }, SUB, PANEL_BG, false);
+                    l.text(2, "●", YELLOW, CLEAR, false);
+                    l.text(4, &format!("{} changed", g.changed), YELLOW, CLEAR, false);
+                }
+                git.push(l);
+
+                if !g.last_subject.is_empty() {
+                    let mut l = Line::blank(w);
+                    l.text(2, "\u{f0718}", MUTED, CLEAR, false); // commit
+                    let when = &g.last_when;
+                    let ww = UnicodeWidthStr::width(when.as_str());
+                    l.text(4, &truncate(&g.last_subject, w.saturating_sub(7 + ww)), SUB, CLEAR, false);
+                    l.text(w - 1 - ww, when, MUTED, CLEAR, false);
+                    git.push(l);
+                }
+                for (st, path) in g.files.iter().take(4) {
+                    let mut l = Line::blank(w);
+                    let color = match st { 'A' | '?' => GREEN, 'D' => RED, _ => YELLOW };
+                    l.text(4, &st.to_string(), color, CLEAR, true);
+                    l.text(6, &truncate_left(path, w.saturating_sub(8)), SUB, CLEAR, false);
+                    git_extra.push(l);
+                }
+                if g.files.len() > 4 {
+                    let mut l = Line::blank(w);
+                    l.text(6, &format!("+{} more", g.files.len() - 4), MUTED, CLEAR, false);
+                    git_extra.push(l);
                 }
             }
             None => {
-                rows[1].text(x1 - 2, "●", MUTED, PANEL_BG, false);
-                rows[2].text(x0 + 2, "\u{e725}", MUTED, PANEL_BG, false);
-                rows[2].text(x0 + 4, "not a git repo", MUTED, PANEL_BG, false);
+                let mut l = Line::blank(w);
+                l.text(2, "\u{e725}", MUTED, CLEAR, false);
+                l.text(4, "not a git repo", MUTED, CLEAR, false);
+                git.push(l);
+            }
+        }
+
+        // Assemble, dropping the least important parts first
+        loop {
+            let mut out = Vec::new();
+            out.extend(sys.iter().cloned());
+            if !graph.is_empty() {
+                out.push(Line::blank(w));
+                out.extend(graph.iter().cloned());
+                out.push(caption.clone());
+            }
+            out.push(Line::blank(w));
+            out.extend(git.iter().cloned());
+            out.extend(git_extra.iter().cloned());
+            out.push(Line::blank(w));
+            if out.len() <= max {
+                return out;
+            }
+            if !git_extra.is_empty() {
+                git_extra.pop();
+            } else if !graph.is_empty() {
+                graph.clear();
+            } else if git.len() > 1 {
+                git.truncate(1);
+                git.clear();
+            } else if !sys.is_empty() {
+                sys.clear();
+            } else {
+                return Vec::new();
             }
         }
     }
@@ -575,7 +625,7 @@ fn make_card(tab: &TabInfo, cwd: Option<PathBuf>, argv: &[String], raw_title: &s
 
 /// Two rows: "● <icon> title  #N" / "  in folder  2m 05s".
 fn draw_card(rows: &mut [Line], card: &Card, x0: usize, x1: usize, hovered: bool) {
-    let bg = if card.active { CARD_BG } else if hovered { HOVER_BG } else { PANEL_BG };
+    let bg = if card.active { CARD_BG } else if hovered { HOVER_BG } else { CLEAR };
     for r in rows.iter_mut() {
         for c in x0..=x1 {
             r.cell(c, " ", TEXT, bg, false);
@@ -666,97 +716,70 @@ fn icon_for(program: &str, idle: bool) -> (&'static str, Rgb) {
 
 // ── Drawing helpers ─────────────────────────────────────────────────────────
 
-/// Rounded box over the given rows, filled with the panel background.
-fn boxed(rows: &mut [Line], x0: usize, x1: usize) {
-    let n = rows.len();
-    if n < 2 {
-        return;
+/// "◆ TITLE ─────────── ●"
+fn section(w: usize, icon: &str, title: &str, dot: Rgb) -> Line {
+    let mut l = Line::blank(w);
+    l.text(2, icon, PURPLE, CLEAR, false);
+    l.text(4, title, SUB, CLEAR, true);
+    let from = 5 + UnicodeWidthStr::width(title);
+    for c in from..w.saturating_sub(3) {
+        l.cell(c, "─", DIM, CLEAR, false);
     }
-    for (i, r) in rows.iter_mut().enumerate() {
-        for c in x0..=x1 {
-            let ch = match (i, c) {
-                (0, c) if c == x0 => "╭",
-                (0, c) if c == x1 => "╮",
-                (0, _) => "─",
-                (i, c) if i == n - 1 && c == x0 => "╰",
-                (i, c) if i == n - 1 && c == x1 => "╯",
-                (i, _) if i == n - 1 => "─",
-                (_, c) if c == x0 || c == x1 => "│",
-                _ => " ",
-            };
-            let fg = if ch == " " { TEXT } else { BORDER };
-            r.cell(c, ch, fg, PANEL_BG, false);
-        }
-    }
+    l.text(w - 2, "●", dot, CLEAR, false);
+    l
 }
 
-/// Text on a colored background, padded by one space on each side.
-fn badge(line: &mut Line, x: usize, s: &str, fg: Rgb, bg: Rgb, outside: Rgb) {
-    line.cell(x, "▐", bg, outside, false);
-    line.text(x + 1, s, fg, bg, true);
-    line.cell(x + 1 + UnicodeWidthStr::width(s), "▌", bg, outside, false);
-}
-
-/// A 7-wide, 4-tall arc gauge: the arc fills clockwise from bottom-left to
-/// bottom-right, the icon sits inside, the value and label below.
-///
-///  ╭───╮
-///  │ ◆ │
-///   27%
-///   CPU
-fn gauge(rows: &mut [Line], x: usize, icon: &str, label: &str, pct: Option<u8>, color: Rgb) {
-    // Arc cells in fill order: left side, top-left corner, top x3, top-right, right side
-    let path = [(1, 1, "│"), (0, 1, "╭"), (0, 2, "─"), (0, 3, "─"), (0, 4, "─"), (0, 5, "╮"), (1, 5, "│")];
-    let lit = pct.map(|p| ((p as usize * path.len()) + 50) / 100).unwrap_or(0);
-    for (i, (row, col, ch)) in path.iter().enumerate() {
-        let c = if i < lit { color } else { DIM };
-        let ch = match (*ch, i < lit) {
-            ("─", true) => "━",
-            ("│", true) => "┃",
-            (ch, _) => ch,
-        };
-        rows[*row].cell(x + col, ch, c, PANEL_BG, false);
-    }
-    rows[1].cell(x + 3, icon, color, PANEL_BG, false);
-    let value = pct.map(|p| format!("{}%", p)).unwrap_or_else(|| "—".into());
+/// "icon CPU ▕███████▍    ▏ 42%": a smooth bar with eighth-block precision.
+fn meter(w: usize, icon: &str, label: &str, pct: Option<u8>, color: Rgb, suffix: Option<&str>) -> Line {
+    let mut l = Line::blank(w);
+    let p = pct.unwrap_or(0);
+    let color = level(p, color);
+    l.text(2, icon, color, CLEAR, false);
+    l.text(4, label, SUB, CLEAR, false);
+    let value = match (pct, suffix) {
+        (Some(p), Some(s)) => format!("{}{}%", s, p),
+        (Some(p), None) => format!("{}%", p),
+        (None, _) => "—".to_string(),
+    };
     let vw = UnicodeWidthStr::width(value.as_str());
-    rows[2].text(x + (7usize.saturating_sub(vw)) / 2, &value, TEXT, PANEL_BG, true);
-    rows[3].text(x + 2, label, SUB, PANEL_BG, false);
+    l.text(w - 1 - vw, &value, TEXT, CLEAR, true);
+    let (x0, x1) = (8, w.saturating_sub(vw + 2));
+    let width = x1.saturating_sub(x0);
+    const EIGHTHS: [&str; 8] = [" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉"];
+    let eighths = p as usize * width * 8 / 100;
+    for i in 0..width {
+        let fill = eighths.saturating_sub(i * 8).min(8);
+        let ch = if fill == 8 { "█" } else { EIGHTHS[fill] };
+        l.cell(x0 + i, ch, color, TRACK, false);
+    }
+    l
 }
 
-/// Area graph in braille: two text rows, 8 dot rows, two samples per column.
-fn braille_graph(values: &[u8], width: usize) -> (Vec<char>, Vec<char>) {
-    // Dot bits: left column rows 0-3 = 0x01,0x02,0x04,0x40; right = 0x08,0x10,0x20,0x80
-    const LEFT: [u32; 4] = [0x01, 0x02, 0x04, 0x40];
-    const RIGHT: [u32; 4] = [0x08, 0x10, 0x20, 0x80];
-    let mut top = vec![0u32; width];
-    let mut bot = vec![0u32; width];
-    let samples = width * 2;
-    let take = values.len().min(samples);
-    let offset = samples - take; // right-align the history
-    for (i, v) in values[values.len() - take..].iter().enumerate() {
-        let s = offset + i;
-        let col = s / 2;
-        let bits = if s % 2 == 0 { &LEFT } else { &RIGHT };
-        // 0..=7 from the bottom; never fully empty so the line stays visible
-        let level = ((*v as usize * 7) + 50) / 100;
-        // Area graph: fill from the value down to the baseline
-        for dot_row in (7 - level.min(7))..8 {
-            if dot_row < 4 {
-                top[col] |= bits[dot_row];
-            } else {
-                bot[col] |= bits[dot_row - 4];
+/// Solid area chart from block elements, `height` rows tall, newest on the right.
+fn area_graph(values: &[u8], width: usize, height: usize) -> Vec<Line> {
+    const BLOCKS: [&str; 9] = [" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"];
+    let mut rows: Vec<Line> = (0..height).map(|_| Line::blank(width + 3)).collect();
+    let take = values.len().min(width);
+    let offset = width - take;
+    for c in 0..width {
+        let x = 2 + c;
+        if c < offset {
+            rows[height - 1].cell(x, "▁", DIM, CLEAR, false); // baseline before data
+            continue;
+        }
+        let v = values[values.len() - take + c - offset] as usize;
+        let eighths = (v * height * 8 + 50) / 100;
+        let eighths = eighths.max(1);
+        let color = mix(PURPLE, BLUE, c as f32 / width.max(1) as f32);
+        for r in 0..height {
+            let from_bottom = height - 1 - r;
+            let fill = eighths.saturating_sub(from_bottom * 8).min(8);
+            if fill > 0 {
+                rows[r].cell(x, BLOCKS[fill], color, CLEAR, false);
             }
         }
     }
-    // Baseline under columns with no data yet
-    for c in 0..width {
-        if top[c] == 0 && bot[c] == 0 && c * 2 + 1 < offset {
-            bot[c] = 0x40 | 0x80;
-        }
-    }
-    let to = |b: u32| char::from_u32(0x2800 + b).unwrap_or(' ');
-    (top.into_iter().map(to).collect(), bot.into_iter().map(to).collect())
+    rows
 }
 
 fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
@@ -784,9 +807,41 @@ fn parse_git(out: &str) -> Option<Git> {
             g.behind = it.next().and_then(|v| v.trim_start_matches('-').parse().ok()).unwrap_or(0);
         } else if !line.starts_with('#') && !line.is_empty() {
             g.changed += 1;
+            // "1 .M N... … path", "2 R. … path	orig", "? path"
+            let mut it = line.split(' ');
+            let kind = it.next().unwrap_or("");
+            let (status, path) = match kind {
+                "?" => ('?', line[2..].to_string()),
+                "1" | "2" => {
+                    let xy = it.next().unwrap_or("..");
+                    let st = xy.chars().find(|c| *c != '.').unwrap_or('M');
+                    let skip = if kind == "1" { 8 } else { 9 };
+                    let path = line.splitn(skip + 1, ' ').nth(skip).unwrap_or("").split('\t').next().unwrap_or("").to_string();
+                    (st, path)
+                }
+                _ => ('U', line.rsplit(' ').next().unwrap_or("").to_string()),
+            };
+            g.files.push((status, path));
         }
     }
     if g.branch.is_empty() { None } else { Some(g) }
+}
+
+/// "12 minutes ago" -> "12m", "3 hours ago" -> "3h", "2 weeks ago" -> "2w".
+fn short_age(rel: &str) -> String {
+    let mut it = rel.split_whitespace();
+    let (Some(n), Some(unit)) = (it.next(), it.next()) else { return String::new() };
+    let u = match unit.trim_end_matches(',') {
+        u if u.starts_with("second") => "s",
+        u if u.starts_with("minute") => "m",
+        u if u.starts_with("hour") => "h",
+        u if u.starts_with("day") => "d",
+        u if u.starts_with("week") => "w",
+        u if u.starts_with("month") => "mo",
+        u if u.starts_with("year") => "y",
+        _ => return rel.to_string(),
+    };
+    format!("{}{}", n, u)
 }
 
 fn now() -> u64 {
@@ -847,6 +902,7 @@ struct Cell {
     bold: bool,
 }
 
+#[derive(Clone)]
 struct Line(Vec<Cell>);
 
 impl Line {
@@ -921,7 +977,7 @@ mod tests {
                 Card { position: 0, active: true, title: "abuauf".into(), subtitle: "in ~/work/mitch/php".into(), icon: "\u{f489}", icon_color: SUB, status: Some(PURPLE), ..Default::default() },
                 Card { position: 1, active: false, title: "Fix login flow".into(), subtitle: "in rihlati".into(), icon: "✳", icon_color: CLAUDE, status: Some(GREEN), running_since: Some(now() - 135), ..Default::default() },
             ],
-            git: parse_git("# branch.head main\n# branch.ab +1 -0\n"),
+            git: parse_git("# branch.head main\n# branch.ab +1 -0\n1 .M N... 100644 100644 100644 abc def src/main.rs\n? notes.txt\n1 A. N... 000000 100644 100644 abc def install.sh\n").map(|mut g| { g.last_subject = "Add Ghostty + zellij setup".into(); g.last_when = short_age("12 minutes ago"); g }),
             cpu: (0..64).map(|i| (30.0 + 25.0 * ((i as f32) / 5.0).sin() + ((i * 7) % 11) as f32) as u8).collect(),
             mem: Some(61),
             battery: Some((100, true)),
@@ -931,7 +987,7 @@ mod tests {
             ..Default::default()
         };
         let mut buf = String::new();
-        for l in st.draw_sidebar(34, 32) {
+        for l in st.draw_sidebar(38, 33) {
             l.render(&mut buf);
             buf.push_str("\x1b[0m\n");
         }
@@ -945,5 +1001,7 @@ mod tests {
         assert_eq!(program_name(&["sudo".into(), "docker".into(), "ps".into()]), "docker");
         assert_eq!(strip_claude_marker("✳ Fix login"), (true, "Fix login".into()));
         assert_eq!(truncate("Alacritty cask Gatekeeper", 12), "Alacritty c…");
+        assert_eq!(short_age("3 hours ago"), "3h");
+        assert_eq!(short_age("1 year, 2 months ago"), "1y");
     }
 }

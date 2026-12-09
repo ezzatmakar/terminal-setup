@@ -96,4 +96,4 @@ macOS with Homebrew (Apple Silicon or Intel), python3 for the status line, git.
 
 ## Credits
 
-- `ghostty/night-violet.jpg`: "full moon behind tree silhouettes" by Aron Visuals on [Unsplash](https://unsplash.com/photos/full-moon-behind-a-tree-silhouettes-4zxSWESyZio) (Unsplash License), recolored violet and moved right.
+- `ghostty/night-violet.jpg`: "full moon behind tree silhouettes" by Aron Visuals on [Unsplash](https://unsplash.com/photos/full-moon-behind-a-tree-silhouettes-4zxSWESyZio) (Unsplash License), recolored violet and moved right by `ghostty/make-wallpaper.py <photo> <out.jpg>` (needs Pillow).
