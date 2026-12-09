@@ -34,7 +34,7 @@ const ORANGE: Rgb = (0xfb, 0x92, 0x3c);
 const RED: Rgb = (0xf8, 0x71, 0x71);
 const CLAUDE: Rgb = (0xec, 0x8a, 0x7a);
 
-const TRACK: Rgb = (0x24, 0x1e, 0x3c);
+const TRACK: Rgb = (0x3a, 0x33, 0x58);
 
 const TICK: f64 = 1.0;
 const HISTORY: usize = 60; // CPU samples kept for the graph (one per column)
@@ -387,11 +387,14 @@ impl State {
     fn bottom_sections(&self, w: usize, max: usize) -> Vec<Line> {
         let mut sys = vec![section(w, "\u{f0430}", "SYSTEM", if self.cpu.is_empty() { MUTED } else { GREEN })];
         let cpu = self.cpu.last().copied();
-        sys.push(meter(w, "\u{f061a}", "CPU", cpu, BLUE, None));
-        sys.push(meter(w, "\u{f035b}", "RAM", self.mem, PURPLE, None));
+        sys.push(Line::blank(w));
+        sys.push(meter(w, "\u{f061a}", "CPU", cpu, BLUE, None, true));
+        sys.push(Line::blank(w));
+        sys.push(meter(w, "\u{f035b}", "RAM", self.mem, PURPLE, None, true));
         if let Some((p, charging)) = self.battery {
             let icon = if charging { "\u{f0084}" } else { "\u{f0079}" };
-            sys.push(meter(w, icon, "BAT", Some(p), TEAL, if charging { Some("⚡") } else { None }));
+            sys.push(Line::blank(w));
+            sys.push(meter(w, icon, "BAT", Some(p), TEAL, if charging { Some("⚡") } else { None }, false));
         }
         let mut graph = area_graph(&self.cpu, w - 3, 3);
         let mut caption = Line::blank(w);
@@ -729,11 +732,21 @@ fn section(w: usize, icon: &str, title: &str, dot: Rgb) -> Line {
     l
 }
 
-/// "icon CPU ▕███████▍    ▏ 42%": a smooth bar with eighth-block precision.
-fn meter(w: usize, icon: &str, label: &str, pct: Option<u8>, color: Rgb, suffix: Option<&str>) -> Line {
+/// "icon CPU ━━━━━━━╸────── 42%": a thin line bar with half-cell precision.
+/// `high_is_bad` turns it yellow/red as it fills (CPU, RAM); otherwise it
+/// turns yellow/red as it empties (battery).
+fn meter(w: usize, icon: &str, label: &str, pct: Option<u8>, color: Rgb, suffix: Option<&str>, high_is_bad: bool) -> Line {
     let mut l = Line::blank(w);
     let p = pct.unwrap_or(0);
-    let color = level(p, color);
+    let color = if high_is_bad {
+        level(p, color)
+    } else {
+        match p {
+            0..=20 => RED,
+            21..=40 => YELLOW,
+            _ => color,
+        }
+    };
     l.text(2, icon, color, CLEAR, false);
     l.text(4, label, SUB, CLEAR, false);
     let value = match (pct, suffix) {
@@ -745,12 +758,14 @@ fn meter(w: usize, icon: &str, label: &str, pct: Option<u8>, color: Rgb, suffix:
     l.text(w - 1 - vw, &value, TEXT, CLEAR, true);
     let (x0, x1) = (8, w.saturating_sub(vw + 2));
     let width = x1.saturating_sub(x0);
-    const EIGHTHS: [&str; 8] = [" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉"];
-    let eighths = p as usize * width * 8 / 100;
+    let halves = (p as usize * width * 2 + 50) / 100;
     for i in 0..width {
-        let fill = eighths.saturating_sub(i * 8).min(8);
-        let ch = if fill == 8 { "█" } else { EIGHTHS[fill] };
-        l.cell(x0 + i, ch, color, TRACK, false);
+        let (ch, fg) = match halves.saturating_sub(i * 2) {
+            0 => ("─", TRACK),
+            1 => ("╸", color),
+            _ => ("━", color),
+        };
+        l.cell(x0 + i, ch, fg, CLEAR, false);
     }
     l
 }
