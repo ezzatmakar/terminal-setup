@@ -37,7 +37,7 @@ module.exports = {
       cyan: "#8be9fd",
       white: "#f8f8f2",
       lightBlack: "#8995bb",   // autosuggestions/comments: Dracula comment #6272a4 lifted (3.6:1 -> 5.8:1)
-      lightRed: "#ff6e6e",
+      lightRed: "#ff8a8a",
       lightGreen: "#69ff94",
       lightYellow: "#ffffa5",
       lightBlue: "#d6acff",
