@@ -1,6 +1,7 @@
 # terminal-setup
 
 My macOS terminal setup: [Hyper](https://hyper.is) with a Warp-style session sidebar,
+[Ghostty](https://ghostty.org) + zellij with a night-violet sidebar and status bar,
 a [Starship](https://starship.rs) prompt, a Claude Code status line, and zsh with Oh My Zsh.
 Everything uses the same **Dracula** colors and **FiraCode Nerd Font** icons.
 
@@ -13,6 +14,9 @@ Everything uses the same **Dracula** colors and **FiraCode Nerd Font** icons.
 | `starship/starship.toml` | `~/.config/starship.toml` | Two-line prompt: folder, git status, language versions, command duration |
 | `claude/statusline.py` | `~/.claude/statusline.py` | Claude Code status line (see below) |
 | `zsh/zshrc`, `zsh/zprofile` | `~/.zshrc`, `~/.zprofile` | Oh My Zsh, fast nvm loading, fzf, zoxide, direnv |
+| `ghostty/` | `~/.config/ghostty/` | [Ghostty](https://ghostty.org) config: Maple Mono NF, night-violet theme (High Ocean colors on a deep indigo background), moon wallpaper, ⌘ shortcuts that drive zellij, a ⌃\` drop-down window. Every window starts zellij |
+| `zellij/config.kdl`, `zellij/layouts/warp.kdl` | `~/.config/zellij/` | [zellij](https://zellij.dev) inside Ghostty: starts locked so shell and Claude Code keys pass through (⌃G unlocks), top bar from [zjstatus](https://github.com/dj95/zjstatus), sidebar on the left, status bar at the bottom |
+| `zellij/sidebar/` | `~/.config/zellij/plugins/sidebar.wasm` | Rust plugin for the sidebar and bottom bar: Sessions panel with a card per tab (app icon, title, folder, running time, status dot), System Monitor (CPU/RAM/battery gauges and a CPU graph), Git Status. Rebuild with `cargo build --release` in that folder and copy `target/wasm32-wasip1/release/zellij-sidebar.wasm` to `zellij/plugins/sidebar.wasm` |
 
 ### Claude Code status line
 
@@ -89,3 +93,7 @@ before committing.
 ## Requirements
 
 macOS with Homebrew (Apple Silicon or Intel), python3 for the status line, git.
+
+## Credits
+
+- `ghostty/night-violet.jpg`: "full moon behind tree silhouettes" by Aron Visuals on [Unsplash](https://unsplash.com/photos/full-moon-behind-a-tree-silhouettes-4zxSWESyZio) (Unsplash License), recolored violet and moved right.

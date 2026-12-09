@@ -1,0 +1,72 @@
+// Ghostty + zellij, Warp-style. Locked by default so Claude Code / shell keys pass through.
+// Ctrl+g unlocks zellij's own keybindings.
+default_layout "warp"
+default_mode "locked"
+default_shell "/bin/zsh"
+theme "high-ocean"
+pane_frames false
+styled_underlines true
+auto_layout true
+simplified_ui true
+show_startup_tips false
+show_release_notes false
+mouse_mode true
+copy_on_select true
+copy_command "pbcopy"
+scroll_buffer_size 50000
+session_serialization false
+
+keybinds {
+    renametab {
+        bind "Enter" { SwitchToMode "Locked"; }
+        bind "Esc" { UndoRenameTab; SwitchToMode "Locked"; }
+    }
+    shared {
+        // Ghostty maps ⌘1..9 / ⌘T / ⌘W / ⌘⇧[ ] to these Alt keys
+        bind "Alt 1" { GoToTab 1; }
+        bind "Alt 2" { GoToTab 2; }
+        bind "Alt 3" { GoToTab 3; }
+        bind "Alt 4" { GoToTab 4; }
+        bind "Alt 5" { GoToTab 5; }
+        bind "Alt 6" { GoToTab 6; }
+        bind "Alt 7" { GoToTab 7; }
+        bind "Alt 8" { GoToTab 8; }
+        bind "Alt 9" { GoToTab 9; }
+        bind "Alt t" { NewTab; }
+        bind "Alt w" { CloseTab; }
+        bind "Alt [" { GoToPreviousTab; }
+        bind "Alt ]" { GoToNextTab; }
+        bind "Alt d" { NewPane "Right"; }
+        bind "Alt D" { NewPane "Down"; }
+        bind "Alt j" { ToggleFloatingPanes; }
+        bind "Alt f" { ToggleFocusFullscreen; }
+        bind "Alt r" { SwitchToMode "RenameTab"; TabNameInput 0; }
+        bind "Alt Left" { MoveFocus "Left"; }
+        bind "Alt Right" { MoveFocus "Right"; }
+        bind "Alt Up" { MoveFocus "Up"; }
+        bind "Alt Down" { MoveFocus "Down"; }
+    }
+}
+
+themes {
+    high-ocean {
+        fg "#e3e7ea"
+        bg "#2b3a48"
+        black "#16212b"
+        red "#ec8a7a"
+        green "#9bcf86"
+        yellow "#e3c07a"
+        blue "#78b2e8"
+        magenta "#c39be0"
+        cyan "#6fcfc4"
+        white "#c9d1d8"
+        orange "#e3c07a"
+    }
+}
+terminal {
+    font_weight 500
+    cursor_style "block"
+    cursor_blink true
+    startup_mode "windowed"
+    terminal_requests "existing_session"
+}

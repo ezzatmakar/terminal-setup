@@ -26,16 +26,24 @@ if [[ $TERM_PROGRAM != WarpTerminal ]]; then
   plugins+=(zsh-autosuggestions zsh-syntax-highlighting)  # syntax-highlighting must stay last
 fi
 
+# Inside zellij (Ghostty sidebar) the title is set below, with an icon per command.
+[[ -n $ZELLIJ ]] && DISABLE_AUTO_TITLE=true
+
 if [[ -r $ZSH/oh-my-zsh.sh ]]; then
   source "$ZSH/oh-my-zsh.sh"
 else
   autoload -Uz compinit && compinit   # Oh My Zsh normally runs this
 fi
 
-# Inside zellij (Ghostty sidebar): name tabs by current folder, not user@host.
+# ── zellij: window title is the folder (idle) or the command (running). The Ghostty
+# sidebar plugin (zellij/sidebar) reads the folder and command itself and adds icons.
 if [[ -n $ZELLIJ ]]; then
-  ZSH_THEME_TERM_TAB_TITLE_IDLE="%1~"
-  ZSH_THEME_TERM_TITLE_IDLE="%1~"
+  _zj_title() { print -n -- "\e]2;$1\a" }
+  _zj_precmd() { [[ $PWD == $HOME ]] && _zj_title "~" || _zj_title "${PWD:t}" }
+  _zj_preexec() { _zj_title "${1[1,60]}" }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook precmd _zj_precmd
+  add-zsh-hook preexec _zj_preexec
 fi
 
 # ── History ──────────────────────────────────────────────────────────────────

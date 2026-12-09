@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install this terminal setup on a Mac.
 #
-#   ./install.sh                  everything: hyper, starship, claude, zsh
+#   ./install.sh                  everything: hyper, starship, claude, zsh, ghostty, zellij
 #   ./install.sh hyper claude     only some parts
 #   ./install.sh --copy           copy files instead of symlinking them
 #   ./install.sh --skip-deps      don't install Homebrew packages / Oh My Zsh
@@ -21,11 +21,11 @@ for arg in "$@"; do
     --copy) MODE="copy" ;;
     --skip-deps) DEPS=0 ;;
     -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    hyper|starship|claude|zsh) PARTS+=("$arg") ;;
+    hyper|starship|claude|zsh|ghostty|zellij) PARTS+=("$arg") ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 1 ;;
   esac
 done
-[[ ${#PARTS[@]} -eq 0 ]] && PARTS=(hyper starship claude zsh)
+[[ ${#PARTS[@]} -eq 0 ]] && PARTS=(hyper starship claude zsh ghostty zellij)
 
 want() { [[ " ${PARTS[*]} " == *" $1 "* ]]; }
 say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -76,6 +76,8 @@ if [[ $DEPS == 1 ]]; then
   fi
   want starship && formulas+=" starship" && casks+=" font-fira-code-nerd-font"
   want zsh && formulas+=" starship fzf zoxide direnv zsh-completions nvm"
+  want ghostty && casks+=" ghostty font-maple-mono-nf font-fira-code-nerd-font"
+  want zellij && formulas+=" zellij"
   formulas="$(printf '%s\n' $formulas | sort -u | xargs)"
   casks="$(printf '%s\n' $casks | sort -u | xargs)"
   if [[ -n $formulas ]]; then brew install $formulas; fi
@@ -173,8 +175,32 @@ if want zsh; then
   fi
 fi
 
+if want ghostty; then
+  say "Ghostty"
+  place ghostty/config "$HOME/.config/ghostty/config"
+  place ghostty/themes/night-violet "$HOME/.config/ghostty/themes/night-violet"
+  place ghostty/themes/high-ocean "$HOME/.config/ghostty/themes/high-ocean"
+  place ghostty/night-violet.jpg "$HOME/.config/ghostty/night-violet.jpg"
+fi
+
+if want zellij; then
+  say "zellij"
+  place zellij/config.kdl "$HOME/.config/zellij/config.kdl"
+  place zellij/layouts/warp.kdl "$HOME/.config/zellij/layouts/warp.kdl"
+  place zellij/plugins/sidebar.wasm "$HOME/.config/zellij/plugins/sidebar.wasm"
+  # Third-party top bar plugin, pinned
+  zjstatus="$HOME/.config/zellij/plugins/zjstatus.wasm"
+  if [[ -f $zjstatus ]]; then
+    echo "    ok      $zjstatus"
+  else
+    curl -fsSL -o "$zjstatus" https://github.com/dj95/zjstatus/releases/download/v0.25.0/zjstatus.wasm
+    echo "    fetch   $zjstatus (zjstatus v0.25.0)"
+  fi
+fi
+
 say "Done. Next steps:"
 want hyper && echo "    - Open Hyper. If it was already open: Plugins > Update All Now, then Cmd+Shift+R."
 want zsh && echo "    - Open a new terminal tab. Install Node with: nvm install --lts && nvm alias default node"
 want claude && echo "    - Restart Claude Code to pick up the new status line."
+want zellij && echo "    - Open Ghostty. On first start click the sidebar, top bar and bottom bar and press y to allow each plugin."
 exit 0

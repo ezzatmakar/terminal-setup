@@ -1,0 +1,63 @@
+# Night-violet look: purple theme, moon wallpaper, zellij sidebar + status bar
+# Wallpaper: "full moon behind tree silhouettes" by Aron Visuals (Unsplash License), recolored.
+theme = night-violet
+background-image = ~/.config/ghostty/night-violet.jpg
+background-image-opacity = 0.9
+background-image-fit = cover
+
+font-family = Maple Mono NF
+font-family = FiraCode Nerd Font
+font-size = 13.5
+adjust-cell-height = 12%
+# Maple: ligatures on, cursive italics for comments/italic text
+font-feature = calt
+font-feature = cv01
+font-style-italic = Italic
+
+background-opacity = 1
+window-padding-x = 6
+window-padding-y = 4
+window-padding-color = extend
+window-theme = dark
+macos-titlebar-style = transparent
+window-save-state = always
+window-width = 160
+window-height = 48
+
+cursor-style = bar
+mouse-hide-while-typing = true
+copy-on-select = clipboard
+shell-integration-features = cursor,sudo,title
+
+# Every window opens zellij (tab sidebar)
+command = /bin/zsh -l -c "exec /opt/homebrew/bin/zellij"
+
+# ⌘ shortcuts drive zellij tabs (sent as Alt keys)
+keybind = super+t=text:\x1bt
+keybind = super+w=text:\x1bw
+keybind = super+d=text:\x1bd
+keybind = super+shift+d=text:\x1bD
+keybind = super+shift+left_bracket=text:\x1b[
+keybind = super+shift+right_bracket=text:\x1b]
+keybind = super+digit_1=text:\x1b1
+keybind = super+digit_2=text:\x1b2
+keybind = super+digit_3=text:\x1b3
+keybind = super+digit_4=text:\x1b4
+keybind = super+digit_5=text:\x1b5
+keybind = super+digit_6=text:\x1b6
+keybind = super+digit_7=text:\x1b7
+keybind = super+digit_8=text:\x1b8
+keybind = super+digit_9=text:\x1b9
+keybind = super+j=text:\x1bj
+keybind = super+shift+enter=text:\x1bf
+keybind = super+shift+r=text:\x1br
+keybind = super+alt+left=text:\x1b[1;3D
+keybind = super+alt+right=text:\x1b[1;3C
+keybind = super+alt+up=text:\x1b[1;3A
+keybind = super+alt+down=text:\x1b[1;3B
+
+# Warp-style hotkey window: ⌃` from anywhere drops a terminal from the top
+keybind = global:ctrl+grave_accent=toggle_quick_terminal
+quick-terminal-position = top
+quick-terminal-screen = mouse
+quick-terminal-animation-duration = 0.15
