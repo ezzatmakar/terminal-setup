@@ -735,8 +735,8 @@ fn take_width(s: &str, max: usize) -> String {
 
 // ── Pet ─────────────────────────────────────────────────────────────────────
 
-/// Shared with the Hyper sidebar, which gets a GIF made from it by pet/build.py.
-const SPRITE: &str = include_str!("../../../pet/sprite.txt");
+/// A smaller version of pet/sprite.txt, the Hyper GIF.
+const SPRITE: &str = include_str!("../../../pet/sprite-small.txt");
 
 struct Sprite {
     frames: Vec<Vec<Vec<Option<Rgb>>>>, // frame, row, column
