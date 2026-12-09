@@ -1,5 +1,5 @@
 "use strict";
-// Hyper config: Dracula theme (matches the Starship prompt) + hyper-devdeck
+// Hyper config: Bunker theme + hyper-devdeck
 // sidebar (~/.hyper_plugins/local/hyper-devdeck). All options: https://hyper.is#cfg
 // After editing plugins, press Cmd+Shift+R (View > Reload) to apply; open sessions stay.
 module.exports = {
@@ -17,32 +17,35 @@ module.exports = {
     letterSpacing: 0,
     disableLigatures: false,
 
-    // ── Theme: Dracula ──────────────────────────────────────────────────────
-    // Official Dracula palette (draculatheme.com). Only lightBlack and red are lifted for contrast.
-    foregroundColor: "#f8f8f2",
-    backgroundColor: "#282a36",
-    selectionColor: "rgba(189, 147, 249, 0.30)",   // Dracula purple
-    borderColor: "#44475a",                       // Dracula "current line": window, splits, sidebar edges
-    cursorColor: "#ff79c6",                        // Dracula pink
-    cursorAccentColor: "#282a36",
+    // ── Theme: Bunker (Dobri Next -A02-, github.com/dobbbri/bunker) ─────────
+    // The VS Code theme has no terminal colors, so ANSI colors come from its syntax palette:
+    // red=tags #fb467b, green=strings, yellow=accent/functions, blue=calls, magenta=keywords,
+    // cyan=#56d6d6. Bright variants are lighter tints; lightBlack is the comment gray lifted
+    // for contrast (#5c6370 is 3.2:1). Theme draws no borders; #18222d (its selection) is used.
+    foregroundColor: "#ced5e5",
+    backgroundColor: "#0b1015",
+    selectionColor: "rgba(151, 167, 200, 0.25)",  // theme status-bar gray
+    borderColor: "#18222d",                       // window, splits, sidebar edges
+    cursorColor: "#ffd300",                        // Bunker yellow accent
+    cursorAccentColor: "#0b1015",
     cursorShape: "BEAM",
     cursorBlink: true,
     colors: {
-      black: "#21222c",
-      red: "#ff6e6e",          // Dracula bright red; official #ff5555 is only 4.5:1 here
-      green: "#50fa7b",
-      yellow: "#f1fa8c",
-      blue: "#bd93f9",         // Dracula maps ANSI blue to purple
-      magenta: "#ff79c6",
-      cyan: "#8be9fd",
-      white: "#f8f8f2",
-      lightBlack: "#8995bb",   // autosuggestions/comments: Dracula comment #6272a4 lifted (3.6:1 -> 5.8:1)
-      lightRed: "#ff8a8a",
-      lightGreen: "#69ff94",
-      lightYellow: "#ffffa5",
-      lightBlue: "#d6acff",
-      lightMagenta: "#ff92df",
-      lightCyan: "#a4ffff",
+      black: "#18222d",
+      red: "#fb467b",
+      green: "#c3e88d",
+      yellow: "#ffcc00",
+      blue: "#61afef",
+      magenta: "#cb6cfe",
+      cyan: "#56d6d6",
+      white: "#ced5e5",
+      lightBlack: "#7f8899",   // autosuggestions/comments: theme comment #5c6370 lifted (3.2:1 -> 5.4:1)
+      lightRed: "#ff7a9c",
+      lightGreen: "#d6f2ae",
+      lightYellow: "#ffe066",
+      lightBlue: "#8cc6f5",
+      lightMagenta: "#dc9bff",
+      lightCyan: "#8ae6e6",
       lightWhite: "#ffffff",
     },
     padding: "14px 18px",
@@ -53,12 +56,15 @@ module.exports = {
     devdeck: {
       sidebarWidth: 240,     // px when expanded
       collapsedWidth: 78,    // px in icon-only mode (toggle from the sidebar footer)
-      sidebarColor: "#21222c",   // Dracula sidebar shades (from the Dracula VS Code theme)
-      surfaceColor: "#282a36",   // badges, CPU meter track
-      activeColor: "#343746",    // active tab
-      dimColor: "#a9b1cd",     // inactive tabs, footer text
-      mutedColor: "#8995bb",   // section label, subtitles, ⌘N badges
+      sidebarColor: "#080c10",   // Bunker shades: a touch darker than the terminal
+      surfaceColor: "#121a22",   // badges, CPU meter track
+      activeColor: "#18222d",    // active tab
+      dimColor: "#97a7c8",     // inactive tabs, footer text
+      mutedColor: "#8290ad",   // section label, subtitles, ⌘N badges
       showStats: true,       // CPU load meter in the footer
+      gifSeconds: 15,        // sidebar GIFs (files in hyper-devdeck/gifs) rotate every N seconds; click for next
+      gifHeight: 120,        // every GIF is cropped to this height at the sidebar width
+      play: "chase",         // strip under the terminals: "chase" (cat vs rat), "spider" (spider vs ants), "snake", or false
     },
 
     // ── Shell & behaviour ───────────────────────────────────────────────────

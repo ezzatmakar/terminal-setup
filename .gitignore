@@ -1,2 +1,6 @@
 .DS_Store
 *.backup-*
+
+# Sidebar GIFs are third-party media (Giphy): kept local, not published
+hyper/hyper-devdeck/gifs/*
+!hyper/hyper-devdeck/gifs/README.md

@@ -3,21 +3,21 @@
 My macOS terminal setup: [Hyper](https://hyper.is) with a Warp-style session sidebar,
 [Ghostty](https://ghostty.org) + zellij with a night-violet sidebar and status bar,
 a [Starship](https://starship.rs) prompt, a Claude Code status line, and zsh with Oh My Zsh.
-Everything uses the same **Dracula** colors and **FiraCode Nerd Font** icons.
+Hyper uses the [Bunker](https://github.com/dobbbri/bunker) (Dobri Next -A02-) colors; Starship and the status line use **Dracula**; icons come from **FiraCode Nerd Font**.
 
 ## What's inside
 
 | Folder | Installs to | What it is |
 |---|---|---|
-| `hyper/hyper.js` | `~/.hyper.js` | Hyper config: colors, font, sidebar options |
-| `hyper/hyper-devdeck/` | `~/.hyper_plugins/local/hyper-devdeck` | Sidebar plugin: one row per tab with an icon for the running command, ⌘1–9 badges, activity dots, git branch, CPU load, split and collapse buttons. Also Shift+Enter for a new line (Claude Code, zsh) and clickable OSC 8 links such as Claude Code's artifact titles (`term.js`) |
+| `hyper/hyper.js` | `~/.hyper.js` | Hyper config: Bunker colors, font, sidebar options |
+| `hyper/hyper-devdeck/` | `~/.hyper_plugins/local/hyper-devdeck` | Sidebar plugin: one row per tab with an icon for the running command, ⌘1–9 badges, activity dots, git branch, CPU load, split and collapse buttons. Also Shift+Enter for a new line (Claude Code, zsh) and clickable OSC 8 links such as Claude Code's artifact titles (`term.js`). A strip under the terminals (`play.js`) shows a pixel cat chasing a rat, a spider dropping on marching ants, or a snake that plays itself: click it to steer with the arrow keys or WASD, Esc hands the keyboard back. Switch scenes with the cat/spider/snake buttons; set `devdeck: { play: false }` to hide it |
 | `starship/starship.toml` | `~/.config/starship.toml` | Two-line prompt: folder, git status, language versions, command duration |
 | `claude/statusline.py` | `~/.claude/statusline.py` | Claude Code status line (see below) |
 | `zsh/zshrc`, `zsh/zprofile` | `~/.zshrc`, `~/.zprofile` | Oh My Zsh, fast nvm loading, fzf, zoxide, direnv |
 | `ghostty/` | `~/.config/ghostty/` | [Ghostty](https://ghostty.org) config: Maple Mono NF, night-violet theme (High Ocean colors on a deep indigo background), moon wallpaper, ⌘ shortcuts that drive zellij, a ⌃\` drop-down window. Every window starts zellij |
 | `zellij/config.kdl`, `zellij/layouts/warp.kdl` | `~/.config/zellij/` | [zellij](https://zellij.dev) inside Ghostty: starts locked so shell and Claude Code keys pass through (⌃G unlocks), top bar from [zjstatus](https://github.com/dj95/zjstatus), sidebar on the left, status bar at the bottom |
 | `zellij/sidebar/` | `~/.config/zellij/plugins/sidebar.wasm` | Rust plugin for the sidebar and bottom bar: Sessions panel with a card per tab (app icon, title, folder, running time, status dot), SYSTEM (CPU/RAM/battery bars, a CPU graph and the pet), GIT (branch, last commit, changed files). Rebuild with `cargo build --release` in that folder and copy `target/wasm32-wasip1/release/zellij-sidebar.wasm` to `zellij/plugins/sidebar.wasm` |
-| `pet/` | both sidebars | Animated pixel cat under the CPU graph. Edit `pet/sprite.txt` (palette + frames) for Hyper and `pet/sprite-small.txt` for the zellij plugin, which compiles it in; and `python3 pet/build.py` (needs Pillow) makes `hyper/hyper-devdeck/pet.gif` for Hyper. Hide it in Hyper with `devdeck: { showPet: false }` |
+| `pet/` | both sidebars | Animated pixel cat under the CPU graph. Edit `pet/sprite.txt` (palette + frames) for Hyper and `pet/sprite-small.txt` for the zellij plugin, which compiles it in; and `python3 pet/build.py` (needs Pillow) makes `hyper/hyper-devdeck/pet.gif` for Hyper. Hide it in Hyper with `devdeck: { showPet: false }`. In Hyper, GIFs dropped into `hyper/hyper-devdeck/gifs/` replace the cat and rotate (see the README there; they're git-ignored) |
 
 ### Claude Code status line
 

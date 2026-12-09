@@ -6,7 +6,8 @@
 // falls back to its normal top tabs instead of a broken layout.
 //
 // Options (in ~/.hyper.js → config.devdeck): sidebarWidth, collapsedWidth,
-// sidebarColor, surfaceColor, activeColor, dimColor, mutedColor, showStats.
+// sidebarColor, surfaceColor, activeColor, dimColor, mutedColor, showStats,
+// showPet, gifSeconds, gifHeight, play ('chase' | 'spider' | 'snake' | false), playHeight.
 //
 // Editing this file: Hyper's main process caches it (it builds the CSS), so run
 // Plugins › Update All Now, then Cmd+Shift+R. Cmd+Shift+R alone only reloads the sidebar code.
@@ -20,6 +21,10 @@ const DEFAULTS = {
   dimColor: '#a9b1cd',
   mutedColor: '#8995bb',
   showStats: true,
+  gifSeconds: 15, // how long each sidebar GIF shows (click it for the next one)
+  gifHeight: 120,
+  play: 'chase',  // bottom play strip: 'chase' | 'spider' | 'snake' | false
+  playHeight: 46,
 };
 
 // Nerd Font glyphs (checked present in FiraCode Nerd Font)
@@ -171,6 +176,20 @@ function gitStatus(dir, cb) {
 
 // Pixel cat under the stats; made from ../../pet/sprite.txt by pet/build.py.
 const PET_URL = `file://${encodeURI(require('path').join(__dirname, 'pet.gif'))}`;
+
+// GIFs shown in place of the cat: every .gif/.webp/.png in ./gifs, in name order.
+// Read again on every change, so new files show up without a reload. All are drawn
+// in the same box (object-fit: cover), whatever their size.
+const GIF_DIR = require('path').join(__dirname, 'gifs');
+function listGifs() {
+  try {
+    return require('fs').readdirSync(GIF_DIR)
+      .filter((f) => /\.(gif|webp|png)$/i.test(f)).sort()
+      .map((f) => `file://${encodeURI(require('path').join(GIF_DIR, f))}`);
+  } catch (e) {
+    return [];
+  }
+}
 
 function systemLoad() {
   try {
@@ -355,6 +374,11 @@ body.dd-on & .terms_terms.terms_terms { margin-top: 0 !important; left: var(--dd
 .dd-meter { flex: 1 1 auto; height: 4px; border-radius: 4px; background: var(--dd-surface); overflow: hidden; }
 .dd-pet { display: flex; justify-content: center; padding: 6px 0 2px; }
 .dd-pet img { width: 64px; height: 48px; image-rendering: pixelated; opacity: .9; }
+.dd-pet.dd-gif { padding: 4px 0 0; cursor: pointer; }
+.dd-pet.dd-gif img {
+  width: 100%; height: ${o.gifHeight}px; object-fit: cover; image-rendering: auto; opacity: 1;
+  border-radius: 8px; border: 1px solid var(--dd-border); background: var(--dd-surface);
+}
 .dd-meter > i { display: block; height: 100%; border-radius: 4px; transition: width .6s ease; }
 .dd-actions { display: flex; gap: 2px; margin: 2px -6px 0; }
 .dd-actions .dd-btn:last-child { margin-left: auto; }
@@ -376,7 +400,7 @@ body.dd-collapsed & .dd-actions .dd-btn:last-child { margin-left: 0; }
 /* Dim inactive split panes (the inner .term_wrapper never gets .term_active, so skip it) */
 body.dd-on & .term_fit:not(.term_active):not(.term_wrapper) { opacity: 0.6; transition: opacity .15s ease; }
 body.dd-on & .splitpane_divider { background-color: var(--dd-border) !important; }
-`;
+${o.play === false ? '' : play().buildPlayCSS(o)}`;
 }
 
 function buildTermCSS(cfg) {
@@ -409,7 +433,7 @@ exports.decorateTabs = (Tabs, { React }) => {
   class Sidebar extends React.Component {
     constructor(props) {
       super(props);
-      this.state = { collapsed: readCollapsed(), git: null, gitDir: null, now: Date.now(), sys: systemLoad() };
+      this.state = { collapsed: readCollapsed(), git: null, gitDir: null, now: Date.now(), sys: systemLoad(), gifs: listGifs(), gif: 0 };
       this.lastPath = {}; // tab uid → last folder seen at the prompt
       this.gitSeq = 0;
       this.activeDir = null;
@@ -422,6 +446,7 @@ exports.decorateTabs = (Tabs, { React }) => {
       document.body.classList.add('dd-on');
       document.body.classList.toggle('dd-collapsed', this.state.collapsed);
       this.timer = setInterval(this.tick, 10000);
+      this.gifTimer = setInterval(() => this.nextGif(), Math.max(3, Number(options().gifSeconds) || 15) * 1000);
       refreshOsOffset(this.onOffset);
       this.refit();
       this.refreshGit();
@@ -430,6 +455,7 @@ exports.decorateTabs = (Tabs, { React }) => {
     componentWillUnmount() {
       this.mounted = false;
       clearInterval(this.timer);
+      clearInterval(this.gifTimer);
       document.body.classList.remove('dd-on', 'dd-collapsed');
       this.refit();
     }
@@ -439,6 +465,13 @@ exports.decorateTabs = (Tabs, { React }) => {
       const info = this.activeInfo(this.props);
       // refresh git when the active folder changes or a command just finished
       if (this.activeDir !== this.state.gitDir || (!wasIdle && info.idle)) this.refreshGit();
+    }
+
+    nextGif() {
+      if (document.hidden || this.state.collapsed) return;
+      const gifs = listGifs();
+      if (gifs.length > 1) this.setState({ gifs, gif: ((this.state.gif || 0) + 1) % gifs.length });
+      else if (gifs.length !== (this.state.gifs || []).length) this.setState({ gifs, gif: 0 });
     }
 
     tick() {
@@ -552,8 +585,13 @@ exports.decorateTabs = (Tabs, { React }) => {
           h('span', { className: 'v' }, `${sys.load.toFixed(1)}`)));
       }
       if (options().showPet !== false) {
-        rows.push(h('div', { className: 'dd-pet', key: 'pet' },
-          h('img', { src: PET_URL, alt: '', draggable: false })));
+        const { gifs } = this.state;
+        const src = gifs.length ? gifs[(this.state.gif || 0) % gifs.length] : null;
+        rows.push(src
+          ? h('div', { className: 'dd-pet dd-gif', key: 'pet', title: 'Click for the next GIF', onClick: () => this.nextGif() },
+            h('img', { key: src, src, alt: '', draggable: false }))
+          : h('div', { className: 'dd-pet', key: 'pet' },
+            h('img', { src: PET_URL, alt: '', draggable: false })));
       }
       rows.push(h('div', { className: 'dd-actions', key: 'actions' },
         h('button', { className: 'dd-btn', title: 'Split right (⌘D)', onClick: this.action('pane:splitRight') }, G.splitRight),
@@ -609,6 +647,26 @@ exports.decorateTabs = (Tabs, { React }) => {
 
   return SafeSidebar;
 };
+
+// ── Play strip: cat chases rat / self-playing snake (play.js) ───────────────
+// Required lazily and evicted from the cache like term.js, so edits reload.
+function play() { return require('./play'); }
+delete require.cache[require.resolve('./play')];
+
+function playColors() {
+  let cfg = {};
+  try { cfg = window.config.getConfig(); } catch (e) { /* defaults */ }
+  const c = cfg.colors || {};
+  return {
+    ground: cfg.borderColor || '#343746',
+    grid: tint(c.blue || '#bd93f9', 0.14),
+    food: c.red || '#ff6e6e',
+    snake: c.green || '#50fa7b',
+    head: c.yellow || '#f1fa8c',
+    web: tint(cfg.foregroundColor || '#f8f8f2', 0.18),
+  };
+}
+exports.decorateHyper = (Hyper, env) => play().decorateHyper(options, playColors)(Hyper, env);
 
 // ── Terminal: Shift+Enter newline, clickable OSC 8 links (term.js) ──────────
 // The loader only clears index.js from the require cache, so clear term.js too.
