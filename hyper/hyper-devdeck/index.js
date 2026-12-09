@@ -601,5 +601,10 @@ exports.decorateTabs = (Tabs, { React }) => {
   return SafeSidebar;
 };
 
+// ── Terminal: Shift+Enter newline, clickable OSC 8 links (term.js) ──────────
+// The loader only clears index.js from the require cache, so clear term.js too.
+delete require.cache[require.resolve('./term')];
+exports.decorateTerm = require('./term').decorateTerm;
+
 // Exposed for tests
 exports._internal = { parseTitle, basename, parentDir, buildCSS, clockText, osOffset };

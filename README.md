@@ -9,7 +9,7 @@ Everything uses the same **Dracula** colors and **FiraCode Nerd Font** icons.
 | Folder | Installs to | What it is |
 |---|---|---|
 | `hyper/hyper.js` | `~/.hyper.js` | Hyper config: colors, font, sidebar options |
-| `hyper/hyper-devdeck/` | `~/.hyper_plugins/local/hyper-devdeck` | Sidebar plugin: one row per tab with an icon for the running command, ⌘1–9 badges, activity dots, git branch, CPU load, split and collapse buttons |
+| `hyper/hyper-devdeck/` | `~/.hyper_plugins/local/hyper-devdeck` | Sidebar plugin: one row per tab with an icon for the running command, ⌘1–9 badges, activity dots, git branch, CPU load, split and collapse buttons. Also Shift+Enter for a new line (Claude Code, zsh) and clickable OSC 8 links such as Claude Code's artifact titles (`term.js`) |
 | `starship/starship.toml` | `~/.config/starship.toml` | Two-line prompt: folder, git status, language versions, command duration |
 | `claude/statusline.py` | `~/.claude/statusline.py` | Claude Code status line (see below) |
 | `zsh/zshrc`, `zsh/zprofile` | `~/.zshrc`, `~/.zprofile` | Oh My Zsh, fast nvm loading, fzf, zoxide, direnv |
@@ -81,6 +81,10 @@ before committing.
 - Hyper 3.4 ships Electron 20, whose time-zone data predates some recent DST changes
   (for example Egypt's in 2023). The sidebar clock takes the UTC offset from macOS (`date +%z`)
   to stay correct.
+- Hyper 3.4 ships xterm.js 4.19, which ignores OSC 8 links (text with a hidden URL). `term.js`
+  records where each one is printed and serves it through a link provider; hover shows the URL.
+  Fallback if that ever breaks: `env: { FORCE_HYPERLINK: "0" }` in `hyper.js` makes Claude Code
+  print `Title (url)` instead.
 
 ## Requirements
 
