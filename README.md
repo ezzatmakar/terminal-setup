@@ -3,14 +3,14 @@
 My macOS terminal setup: [Hyper](https://hyper.is) with a Warp-style session sidebar,
 [Ghostty](https://ghostty.org) + zellij with a night-violet sidebar and status bar,
 a [Starship](https://starship.rs) prompt, a Claude Code status line, and zsh with Oh My Zsh.
-Hyper uses the [Bunker](https://github.com/dobbbri/bunker) (Dobri Next -A02-) colors; Starship and the status line use **Dracula**; icons come from **FiraCode Nerd Font**.
+Hyper uses the [Monokai Pro](https://monokai.pro/) Filter Octagon colors; Starship and the status line use **Dracula**; icons come from **FiraCode Nerd Font**.
 
 ## What's inside
 
 | Folder | Installs to | What it is |
 |---|---|---|
-| `hyper/hyper.js` | `~/.hyper.js` | Hyper config: Bunker colors, font, sidebar options |
-| `hyper/hyper-devdeck/` | `~/.hyper_plugins/local/hyper-devdeck` | Sidebar plugin: one row per tab with an icon for the running command, ⌘1–9 badges, activity dots, git branch, CPU load, split and collapse buttons. Also Shift+Enter for a new line (Claude Code, zsh) and clickable OSC 8 links such as Claude Code's artifact titles (`term.js`). A strip under the terminals (`play.js`) shows a pixel cat chasing a rat, a spider dropping on marching ants, or a snake that plays itself: click it to steer with the arrow keys or WASD, Esc hands the keyboard back. Switch scenes with the cat/spider/snake buttons; set `devdeck: { play: false }` to hide it |
+| `hyper/hyper.js` | `~/.hyper.js` | Hyper config: Monokai Pro Octagon colors, font, sidebar options |
+| `hyper/hyper-devdeck/` | `~/.hyper_plugins/local/hyper-devdeck` | Sidebar plugin: one row per tab with an icon for the running command, ⌘1–9 badges, activity dots, git branch, CPU load, split and collapse buttons. Also Shift+Enter for a new line (Claude Code, zsh) and clickable OSC 8 links such as Claude Code's artifact titles (`term.js`). A strip under the terminals (`play.js`) shows a pixel cat chasing a rat, a spider dropping on marching ants, or a snake that plays itself: click it to steer with the arrow keys or WASD, Esc hands the keyboard back. Switch scenes with the cat/spider/snake buttons; set `devdeck: { play: false }` to hide it. Change tab icons and colors, or give new commands their own icon, with `devdeck: { icons: {...} }` (examples in `hyper.js`) |
 | `starship/starship.toml` | `~/.config/starship.toml` | Two-line prompt: folder, git status, language versions, command duration |
 | `claude/statusline.py` | `~/.claude/statusline.py` | Claude Code status line (see below) |
 | `zsh/zshrc`, `zsh/zprofile` | `~/.zshrc`, `~/.zprofile` | Oh My Zsh, fast nvm loading, fzf, zoxide, direnv |

@@ -7,7 +7,8 @@
 //
 // Options (in ~/.hyper.js → config.devdeck): sidebarWidth, collapsedWidth,
 // sidebarColor, surfaceColor, activeColor, dimColor, mutedColor, showStats,
-// showPet, gifSeconds, gifHeight, play ('chase' | 'spider' | 'snake' | false), playHeight.
+// showPet, gifSeconds, gifHeight, play ('chase' | 'spider' | 'snake' | false), playHeight,
+// icons (see userIcons).
 //
 // Editing this file: Hyper's main process caches it (it builds the CSS), so run
 // Plugins › Update All Now, then Cmd+Shift+R. Cmd+Shift+R alone only reloads the sidebar code.
@@ -80,6 +81,7 @@ const RULES = [
 const PREFIX_WORD = /^(sudo|env|time|exec|nohup|command|noglob)$/;
 
 function classify(word, line) {
+  for (const [name, kind] of userIcons().commands) if (name === word) return kind;
   if (/\bartisan\b/.test(line)) return 'laravel';
   for (const [re, kind] of RULES) if (re.test(word)) return kind;
   return 'cmd';
@@ -138,6 +140,36 @@ function readCollapsed() {
 
 function writeCollapsed(value) {
   try { window.localStorage.setItem('devdeck.collapsed', value ? '1' : '0'); } catch (e) { /* ignore */ }
+}
+
+// config.devdeck.icons: { kind: "glyph" | { glyph, color, commands: ["name", ...] } }.
+// A kind can be built-in (git, node, dir, ...) or new; commands are exact program names
+// and win over the built-in rules. color is any CSS color or a theme name (red, green, ...).
+const THEME_COLORS = ['accent', 'red', 'green', 'yellow', 'magenta', 'cyan', 'orange', 'teal', 'claude'];
+let iconCache = { src: undefined, value: null };
+
+function userIcons() {
+  const src = options().icons;
+  if (iconCache.src === src && iconCache.value) return iconCache.value;
+  const value = { glyph: {}, color: {}, commands: [] };
+  if (src && typeof src === 'object') {
+    for (const [kind, entry] of Object.entries(src)) {
+      const e = typeof entry === 'string' ? { glyph: entry } : (entry || {});
+      if (e.glyph) value.glyph[kind] = String(e.glyph);
+      if (e.color) value.color[kind] = THEME_COLORS.includes(e.color) ? `var(--dd-${e.color})` : String(e.color);
+      for (const name of [].concat(e.commands || [])) value.commands.push([String(name), kind]);
+    }
+  }
+  iconCache = { src, value };
+  return value;
+}
+
+function iconFor(kind) {
+  const u = userIcons();
+  return {
+    glyph: u.glyph[kind] || KIND_GLYPH[kind] || G.terminal,
+    color: u.color[kind] || KIND_COLOR[kind] || 'var(--dd-accent)',
+  };
 }
 
 function options() {
@@ -546,7 +578,7 @@ exports.decorateTabs = (Tabs, { React }) => {
         onMouseUp: (e) => { if (e.button === 1 && onClose) onClose(tab.uid); },
         onDoubleClick: (e) => e.stopPropagation(),
       },
-        h('span', { className: 'dd-ico', style: { color: KIND_COLOR[info.kind] || 'var(--dd-accent)' } }, KIND_GLYPH[info.kind] || G.terminal),
+        h('span', { className: 'dd-ico', style: { color: iconFor(info.kind).color } }, iconFor(info.kind).glyph),
         !info.idle ? h('span', { className: 'dd-dot running' }) : tab.hasActivity ? h('span', { className: 'dd-dot activity' }) : null,
         h('span', { className: 'dd-text' },
           h('span', { className: 'dd-title' }, title),
