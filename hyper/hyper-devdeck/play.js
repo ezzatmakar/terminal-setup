@@ -22,7 +22,7 @@ const STORE_KEY = 'devdeck.play';
 const SCENES = ['chase', 'spider', 'snake'];
 
 const COLORS = {
-  k: '#ff9b5e', // cat (theme orange)
+  k: '#fd9353', // cat (theme orange)
   d: '#c96a4f', // cat shade
   E: '#fff3d6', // cat eye
   p: '#ff79c6', // pink: nose, rat ears/tail

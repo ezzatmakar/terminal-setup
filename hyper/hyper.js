@@ -1,5 +1,5 @@
 "use strict";
-// Hyper config: Monokai Pro (Octagon) theme + hyper-devdeck
+// Hyper config: Monokai Pro (Spectrum) theme + hyper-devdeck
 // sidebar (~/.hyper_plugins/local/hyper-devdeck). All options: https://hyper.is#cfg
 // After editing plugins, press Cmd+Shift+R (View > Reload) to apply; open sessions stay.
 module.exports = {
@@ -17,34 +17,34 @@ module.exports = {
     letterSpacing: 0,
     disableLigatures: false,
 
-    // ── Theme: Monokai Pro (Filter Octagon), palette from monokai.pro iTerm2 scheme ──
+    // ── Theme: Monokai Pro (Filter Spectrum), palette from monokai.pro iTerm2 scheme ──
     // Like official Monokai Pro, ANSI blue is the orange accent and bright colors equal normal.
-    // Changes for readability: black is dimmed5 #3a3d4b (official = background, invisible),
-    // lightBlack lifted #696d77 -> #9197a1 (2.7:1 -> 4.8:1) for autosuggestions/comments.
-    foregroundColor: "#eaf2f1",
-    backgroundColor: "#282a3a",
-    selectionColor: "rgba(83, 87, 99, 0.70)",   // Octagon selection #535763
-    borderColor: "#3a3d4b",                      // window, splits, sidebar edges
-    cursorColor: "#b2b9bd",
-    cursorAccentColor: "#282a3a",
+    // Changes for readability: black is dimmed5 #363537 (official = background, invisible),
+    // lightBlack is dimmed2 #8b888f, not #69676c (2.9:1 -> 4.6:1) for autosuggestions/comments.
+    foregroundColor: "#f7f1ff",
+    backgroundColor: "#222222",
+    selectionColor: "rgba(82, 80, 83, 0.75)",   // Spectrum selection #525053
+    borderColor: "#363537",                      // window, splits, sidebar edges
+    cursorColor: "#bab6c0",
+    cursorAccentColor: "#222222",
     cursorShape: "BEAM",
     cursorBlink: true,
     colors: {
-      black: "#3a3d4b",
-      red: "#ff657a",
-      green: "#bad761",
-      yellow: "#ffd76d",
-      blue: "#ff9b5e",
-      magenta: "#c39ac9",
-      cyan: "#9cd1bb",
-      white: "#eaf2f1",
-      lightBlack: "#9197a1",
-      lightRed: "#ff657a",
-      lightGreen: "#bad761",
-      lightYellow: "#ffd76d",
-      lightBlue: "#ff9b5e",
-      lightMagenta: "#c39ac9",
-      lightCyan: "#9cd1bb",
+      black: "#363537",
+      red: "#fc618d",
+      green: "#7bd88f",
+      yellow: "#fce566",
+      blue: "#fd9353",
+      magenta: "#948ae3",
+      cyan: "#5ad4e6",
+      white: "#f7f1ff",
+      lightBlack: "#8b888f",
+      lightRed: "#fc618d",
+      lightGreen: "#7bd88f",
+      lightYellow: "#fce566",
+      lightBlue: "#fd9353",
+      lightMagenta: "#948ae3",
+      lightCyan: "#5ad4e6",
       lightWhite: "#ffffff",
     },
     padding: "14px 18px",
@@ -55,11 +55,11 @@ module.exports = {
     devdeck: {
       sidebarWidth: 240,     // px when expanded
       collapsedWidth: 78,    // px in icon-only mode (toggle from the sidebar footer)
-      sidebarColor: "#1e1f2b",   // Octagon dark2: a touch darker than the terminal
-      surfaceColor: "#282a3a",   // badges, CPU meter track
-      activeColor: "#3a3d4b",    // active tab
-      dimColor: "#b2b9bd",     // inactive tabs, footer text
-      mutedColor: "#9197a1",   // section label, subtitles, ⌘N badges
+      sidebarColor: "#191919",   // Spectrum dark1: a touch darker than the terminal
+      surfaceColor: "#222222",   // badges, CPU meter track
+      activeColor: "#363537",    // active tab
+      dimColor: "#bab6c0",     // inactive tabs, footer text
+      mutedColor: "#8b888f",   // section label, subtitles, ⌘N badges
       showStats: true,       // CPU load meter in the footer
       showPet: false,        // sidebar GIF/cat box: true to show it
       gifSeconds: 15,        // sidebar GIFs (files in hyper-devdeck/gifs) rotate every N seconds; click for next
