@@ -1,4 +1,4 @@
-# Small pixel cat for the Ghostty (zellij) sidebar: 11x8 pixels = 11x4 cells.
+# Small pixel cat for the zellij sidebar: 11x8 pixels = 11x4 cells.
 # Same format as sprite.txt (the Hyper GIF).
 k=#7c5cd6
 l=#b39df5

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn sprite.txt into pet.gif for the Hyper sidebar (the Ghostty sidebar reads
+"""Turn sprite.txt into pet.gif for the Hyper sidebar (the zellij sidebar reads
 sprite.txt directly, compiled into the zellij plugin). Needs Pillow."""
 from pathlib import Path
 from PIL import Image

@@ -1,7 +1,7 @@
 # terminal-setup
 
 My macOS terminal setup: [Hyper](https://hyper.is) with a Warp-style session sidebar,
-[Ghostty](https://ghostty.org) + zellij with a night-violet sidebar and status bar,
+[zellij](https://zellij.dev) with a night-violet sidebar and status bar,
 a [Starship](https://starship.rs) prompt, a Claude Code status line, and zsh with Oh My Zsh.
 Hyper uses the [Monokai Pro](https://monokai.pro/) Filter Spectrum colors; Starship and the status line use **Dracula**; icons come from **FiraCode Nerd Font**.
 
@@ -14,8 +14,7 @@ Hyper uses the [Monokai Pro](https://monokai.pro/) Filter Spectrum colors; Stars
 | `starship/starship.toml` | `~/.config/starship.toml` | Two-line prompt: folder, git status, language versions, command duration |
 | `claude/statusline.py` | `~/.claude/statusline.py` | Claude Code status line (see below) |
 | `zsh/zshrc`, `zsh/zprofile` | `~/.zshrc`, `~/.zprofile` | Oh My Zsh, fast nvm loading, fzf, zoxide, direnv |
-| `ghostty/` | `~/.config/ghostty/` | [Ghostty](https://ghostty.org) config: Maple Mono NF, night-violet theme (High Ocean colors on a deep indigo background), moon wallpaper, ⌘ shortcuts that drive zellij, a ⌃\` drop-down window. Every window starts zellij |
-| `zellij/config.kdl`, `zellij/layouts/warp.kdl` | `~/.config/zellij/` | [zellij](https://zellij.dev) inside Ghostty: starts locked so shell and Claude Code keys pass through (⌃G unlocks), top bar from [zjstatus](https://github.com/dj95/zjstatus), sidebar on the left, status bar at the bottom |
+| `zellij/config.kdl`, `zellij/layouts/warp.kdl` | `~/.config/zellij/` | [zellij](https://zellij.dev): starts locked so shell and Claude Code keys pass through (⌃G unlocks), top bar from [zjstatus](https://github.com/dj95/zjstatus), sidebar on the left, status bar at the bottom |
 | `zellij/sidebar/` | `~/.config/zellij/plugins/sidebar.wasm` | Rust plugin for the sidebar and bottom bar: Sessions panel with a card per tab (app icon, title, folder, running time, status dot), SYSTEM (CPU/RAM/battery bars, a CPU graph and the pet), GIT (branch, last commit, changed files). Rebuild with `cargo build --release` in that folder and copy `target/wasm32-wasip1/release/zellij-sidebar.wasm` to `zellij/plugins/sidebar.wasm` |
 | `pet/` | both sidebars | Animated pixel cat under the CPU graph. Edit `pet/sprite.txt` (palette + frames) for Hyper and `pet/sprite-small.txt` for the zellij plugin, which compiles it in; and `python3 pet/build.py` (needs Pillow) makes `hyper/hyper-devdeck/pet.gif` for Hyper. Hide it in Hyper with `devdeck: { showPet: false }`. In Hyper, GIFs dropped into `hyper/hyper-devdeck/gifs/` replace the cat and rotate (see the README there; they're git-ignored) |
 
@@ -97,4 +96,3 @@ macOS with Homebrew (Apple Silicon or Intel), python3 for the status line, git.
 
 ## Credits
 
-- `ghostty/night-violet.jpg`: "full moon behind tree silhouettes" by Aron Visuals on [Unsplash](https://unsplash.com/photos/full-moon-behind-a-tree-silhouettes-4zxSWESyZio) (Unsplash License), recolored violet and moved right by `ghostty/make-wallpaper.py <photo> <out.jpg>` (needs Pillow).

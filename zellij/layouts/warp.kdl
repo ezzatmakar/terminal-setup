@@ -1,4 +1,4 @@
-// Warp-style Ghostty layout · High Ocean
+// Warp-style zellij layout · High Ocean
 // top: zjstatus bar · left: tab sidebar · right: your panes
 layout {
     default_tab_template {

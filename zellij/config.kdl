@@ -1,4 +1,4 @@
-// Ghostty + zellij, Warp-style. Locked by default so Claude Code / shell keys pass through.
+// zellij, Warp-style. Locked by default so Claude Code / shell keys pass through.
 // Ctrl+g unlocks zellij's own keybindings.
 default_layout "warp"
 default_mode "locked"
@@ -22,7 +22,7 @@ keybinds {
         bind "Esc" { UndoRenameTab; SwitchToMode "Locked"; }
     }
     shared {
-        // Ghostty maps ⌘1..9 / ⌘T / ⌘W / ⌘⇧[ ] to these Alt keys
+        // Alt-key shortcuts for tabs
         bind "Alt 1" { GoToTab 1; }
         bind "Alt 2" { GoToTab 2; }
         bind "Alt 3" { GoToTab 3; }

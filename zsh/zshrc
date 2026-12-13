@@ -26,7 +26,7 @@ if [[ $TERM_PROGRAM != WarpTerminal ]]; then
   plugins+=(zsh-autosuggestions zsh-syntax-highlighting)  # syntax-highlighting must stay last
 fi
 
-# Inside zellij (Ghostty sidebar) the title is set below, with an icon per command.
+# Inside zellij (sidebar) the title is set below, with an icon per command.
 [[ -n $ZELLIJ ]] && DISABLE_AUTO_TITLE=true
 
 if [[ -r $ZSH/oh-my-zsh.sh ]]; then
@@ -35,7 +35,7 @@ else
   autoload -Uz compinit && compinit   # Oh My Zsh normally runs this
 fi
 
-# ── zellij: window title is the folder (idle) or the command (running). The Ghostty
+# ── zellij: window title is the folder (idle) or the command (running). The zellij
 # sidebar plugin (zellij/sidebar) reads the folder and command itself and adds icons.
 if [[ -n $ZELLIJ ]]; then
   _zj_title() { print -n -- "\e]2;$1\a" }
