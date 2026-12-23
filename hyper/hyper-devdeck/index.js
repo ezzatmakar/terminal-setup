@@ -10,8 +10,9 @@
 // showPet, gifSeconds, gifHeight, play ('chase' | 'spider' | 'snake' | false), playHeight,
 // icons (see userIcons), themes (see themes.js), terminalClock (time zone name, or false).
 //
-// Editing this file: Hyper's main process caches it (it builds the CSS), so run
-// Plugins › Update All Now, then Cmd+Shift+R. Cmd+Shift+R alone only reloads the sidebar code.
+// Editing this file: open a new window to see the change. Hyper keeps plugin code cached in
+// windows that are already open, Cmd+Shift+R included. Its main process serves CSS from an
+// older cached copy too, so each window rebuilds the CSS itself (middleware in themes.js).
 
 const DEFAULTS = {
   sidebarWidth: 240,
@@ -261,16 +262,14 @@ function refreshOffsets(onChange) {
   if (zone) refreshOffset(zoneOffset, zone, onChange);
 }
 
-// "Cairo 1:05 PM", or '' while the zone's offset is unknown.
+// 24-hour "13:05", or '' while the zone's offset is unknown.
 function zoneClockText(ms) {
   if (zoneOffset.minutes == null) return '';
-  const time = new Date(ms + zoneOffset.minutes * 60000)
-    .toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
-  return `${zoneOffset.zone.split('/').pop().replace(/_/g, ' ')} ${time}`;
+  return new Date(ms + zoneOffset.minutes * 60000).toISOString().slice(11, 16);
 }
 
 function clockText(ms) {
-  const fmt = { hour: '2-digit', minute: '2-digit' };
+  const fmt = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
   if (osOffset.minutes == null) return new Date(ms).toLocaleTimeString([], fmt);
   return new Date(ms + osOffset.minutes * 60000).toLocaleTimeString([], Object.assign({ timeZone: 'UTC' }, fmt));
 }

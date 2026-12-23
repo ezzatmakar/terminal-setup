@@ -63,8 +63,9 @@ Options:
 
 Files are symlinked to this repo, so `git pull` updates them. After that:
 
-- **Hyper / sidebar:** Plugins › Update All Now, then View › Reload (⌘⇧R). Your open tabs stay open.
-  Avoid View › Full Reload, which closes them.
+- **Hyper / sidebar:** open a new window (⌘N). Windows that are already open keep the old sidebar.
+  Avoid View › Reload (⌘⇧R): it doesn't load new plugin code, and the next settings or theme change
+  then clears the scrollback of that window's tabs. View › Full Reload closes the tabs.
 - **Starship, status line:** apply on the next prompt.
 - **zsh:** open a new tab, or run `reload`.
 
@@ -77,8 +78,9 @@ before committing.
 - Hyper wraps plugin CSS with `stylis('#hyper', css)`, which puts `#hyper ` in front of every
   selector. A top-level `:root { … }` or `body.x …` rule therefore never matches. Use `& { … }`
   (becomes `#hyper`) and `body.x & …` (becomes `body.x #hyper …`) instead.
-- Hyper's main process caches the plugin's CSS. After editing `index.js`, use
-  Plugins › Update All Now and then ⌘⇧R. ⌘⇧R alone only reloads the sidebar code.
+- Open windows keep the plugin code they started with, even after ⌘⇧R, so test edits in a new
+  window. The main process also caches the plugin's CSS; each window rebuilds it (middleware in
+  `themes.js`), so Plugins › Update All Now isn't needed for style changes.
 - The installer puts a small loader in `~/.hyper_plugins/local/hyper-devdeck/` instead of a
   symlink. Hyper clears its plugin cache by folder path, and Node caches a symlinked plugin
   under the repo path, so Update All Now would keep running the old code.

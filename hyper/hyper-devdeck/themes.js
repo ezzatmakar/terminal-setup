@@ -65,14 +65,15 @@ function select(name) {
   window.store.dispatch({ type: 'CONFIG_RELOAD', config, now: Date.now() });
 }
 
-// restyle(cfg) rebuilds the plugin's CSS for the new colors. Every action goes through
+// restyle(cfg) rebuilds the plugin's CSS, for the new colors and because the CSS from the
+// main process can be from an older version of the plugin. Every action goes through
 // here, terminal output included, so anything but a config change leaves at once.
 const middleware = (restyle) => () => (next) => (action) => {
   if (!action || (action.type !== 'CONFIG_RELOAD' && action.type !== 'CONFIG_LOAD')) return next(action);
   let themed = action;
   try {
-    const config = recolor(action.config, current());
-    if (config !== action.config) themed = Object.assign({}, action, { config: restyle(config) });
+    const config = restyle(recolor(action.config, current()));
+    if (config.css !== action.config.css) themed = Object.assign({}, action, { config });
   } catch (e) {
     console.error('[devdeck] could not apply the window theme', e);
   }
