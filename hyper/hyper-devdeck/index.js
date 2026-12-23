@@ -245,7 +245,8 @@ function refreshOffset(offset, zone, onChange) {
   if (offset.zone !== zone) Object.assign(offset, { minutes: null, at: 0, zone });
   if (Date.now() - offset.at < 10 * 60 * 1000) return;
   offset.at = Date.now();
-  const env = zone ? Object.assign({}, process.env, { TZ: zone }) : process.env;
+  // A plain copy: Hyper runs this in its main process, and process.env itself can't be sent there.
+  const env = Object.assign({}, process.env, zone ? { TZ: zone } : null);
   try {
     require('child_process').execFile('date', ['+%z'], { timeout: 1000, env }, (err, out) => {
       if (offset.zone !== zone) return; // the zone changed while date was running
@@ -334,7 +335,7 @@ body.dd-on & .header_header.header_header {
   border-right: 1px solid var(--dd-border);
   box-shadow: 1px 0 24px rgba(0,0,0,0.25);
 }
-body.dd-on & .terms_terms.terms_terms { margin-top: 0 !important; left: var(--dd-w); animation: none; }
+body.dd-on & .terms_terms.terms_terms { margin-top: ${o.terminalClock ? 20 : 0}px !important; left: var(--dd-w); animation: none; }
 
 /* Sidebar shell */
 .dd-nav {
@@ -539,11 +540,21 @@ body.dd-collapsed & .dd-actions .dd-btn { width: 32px; height: 28px; font-size: 
 body.dd-collapsed & .dd-actions .dd-btn:hover { background: var(--dd-active); }
 body.dd-collapsed & .dd-actions .dd-btn:last-child { margin: 2px 0 0; color: var(--dd-accent); }
 
-/* Terminal clock: sits in the terminal's 14px top padding, so it never covers output */
+/* Terminal clock: a pill in a strip above the terminal, so it never covers output. The ring
+   fills as the hour passes. */
 .dd-termclock {
-  position: fixed; top: 1px; right: 18px; height: 13px; line-height: 13px; pointer-events: none;
-  font-family: var(--dd-mono); font-size: 10.5px; color: var(--dd-dim); white-space: nowrap;
+  position: fixed; top: 7px; right: 14px; height: 22px; box-sizing: border-box; padding: 0 9px 0 6px;
+  display: inline-flex; align-items: center; gap: 7px; pointer-events: none;
+  border-radius: 11px; background: var(--dd-active); border: 1px solid ${tint(accent, 0.22)};
+  font-family: var(--dd-mono); font-size: 12px; font-weight: 600; line-height: 1;
+  font-variant-ligatures: none; color: var(--dd-fg);
 }
+.dd-termclock > i {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: conic-gradient(var(--dd-accent) calc(var(--dd-hour) * 1%), ${tint(accent, 0.22)} 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+.dd-termclock b { margin: 0 1px; font-weight: 600; color: var(--dd-accent); }
 
 /* Theme picker: opens next to the sidebar, over the terminal */
 .dd-themes {
@@ -625,6 +636,7 @@ exports.decorateTabs = (Tabs, { React }) => {
       this.activeDir = null;
       this.tick = this.tick.bind(this);
       this.closeThemes = this.closeThemes.bind(this);
+      this.onMinute = this.onMinute.bind(this);
       this.onOffset = () => { if (this.mounted) this.setState({ now: Date.now() }); };
     }
 
@@ -633,6 +645,7 @@ exports.decorateTabs = (Tabs, { React }) => {
       document.body.classList.add('dd-on');
       document.body.classList.toggle('dd-collapsed', this.state.collapsed);
       this.timer = setInterval(this.tick, 10000);
+      this.onMinute();
       this.gifTimer = setInterval(() => this.nextGif(), Math.max(3, Number(options().gifSeconds) || 15) * 1000);
       refreshOffsets(this.onOffset);
       this.refit();
@@ -643,6 +656,7 @@ exports.decorateTabs = (Tabs, { React }) => {
       this.mounted = false;
       clearInterval(this.timer);
       clearInterval(this.gifTimer);
+      clearTimeout(this.minuteTimer);
       this.listenForClose(false);
       document.body.classList.remove('dd-on', 'dd-collapsed');
       this.refit();
@@ -660,6 +674,12 @@ exports.decorateTabs = (Tabs, { React }) => {
       const gifs = listGifs();
       if (gifs.length > 1) this.setState({ gifs, gif: ((this.state.gif || 0) + 1) % gifs.length });
       else if (gifs.length !== (this.state.gifs || []).length) this.setState({ gifs, gif: 0 });
+    }
+
+    // Turns the clocks over right on the minute instead of at the next 10 s tick.
+    onMinute() {
+      this.setState({ now: Date.now() });
+      this.minuteTimer = setTimeout(this.onMinute, 60020 - (Date.now() % 60000));
     }
 
     tick() {
@@ -788,6 +808,14 @@ exports.decorateTabs = (Tabs, { React }) => {
       );
     }
 
+    renderTermClock() {
+      const time = zoneClockText(this.state.now);
+      if (!options().terminalClock || !time) return null;
+      const [hours, minutes] = time.split(':');
+      return h('div', { className: 'dd-termclock', style: { '--dd-hour': (minutes / 60) * 100 } },
+        h('i'), h('span', null, hours, h('b', null, ':'), minutes));
+    }
+
     renderFooter(info) {
       const { git, sys } = this.state;
       const dirLabel = this.activeDir ? this.activeDir.replace(process.env.HOME || '\u0000', '~') : (info.kind === 'server' ? `${info.host}` : '—');
@@ -849,7 +877,9 @@ exports.decorateTabs = (Tabs, { React }) => {
       const activeTab = tabs.find((t) => t.isActive) || tabs[0];
       const activePath = info.idle && info.kind === 'dir' ? info.path : activeTab ? this.lastPath[activeTab.uid] : null;
       this.activeDir = info.kind === 'server' ? null : expandHome(activePath);
-      const clock = clockText(this.state.now);
+      // The sidebar clock would only repeat the terminal clock unless the Mac is in another zone.
+      const sameZone = options().terminalClock && zoneOffset.minutes != null && zoneOffset.minutes === osOffset.minutes;
+      const clock = sameZone ? '' : clockText(this.state.now);
 
       return h('nav', { className: `dd-nav${this.props.fullScreen ? ' dd-full' : ''}` },
         h('div', { className: 'dd-drag' }, h('span', { className: 'dd-clock' }, clock)),
@@ -859,7 +889,7 @@ exports.decorateTabs = (Tabs, { React }) => {
           h('button', { className: 'dd-btn', title: 'New tab (⌘T)', onClick: this.action('tab:new') }, G.add)),
         h('ul', { className: 'dd-list' }, tabs.map((tab, i) => this.renderTab(tab, i))),
         this.renderFooter(info),
-        options().terminalClock ? h('div', { className: 'dd-termclock' }, zoneClockText(this.state.now)) : null,
+        this.renderTermClock(),
         this.state.themes ? this.renderThemes() : null);
     }
   }
