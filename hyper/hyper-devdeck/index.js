@@ -8,7 +8,7 @@
 // Options (in ~/.hyper.js → config.devdeck): sidebarWidth, collapsedWidth,
 // sidebarColor, surfaceColor, activeColor, dimColor, mutedColor, showStats,
 // showPet, gifSeconds, gifHeight, play ('chase' | 'spider' | 'snake' | false), playHeight,
-// icons (see userIcons), themes (see themes.js).
+// icons (see userIcons), themes (see themes.js), terminalClock (time zone name, or false).
 //
 // Editing this file: Hyper's main process caches it (it builds the CSS), so run
 // Plugins › Update All Now, then Cmd+Shift+R. Cmd+Shift+R alone only reloads the sidebar code.
@@ -26,6 +26,7 @@ const DEFAULTS = {
   gifHeight: 120,
   play: 'chase',  // bottom play strip: 'chase' | 'spider' | 'snake' | false
   playHeight: 46,
+  terminalClock: 'Africa/Cairo', // clock above the terminal's top right corner; false hides it
 };
 
 // Nerd Font glyphs (checked present in FiraCode Nerd Font)
@@ -235,18 +236,37 @@ function systemLoad() {
 }
 
 // Hyper's Electron 20 ships time-zone data from before Egypt brought DST back
-// (2023), so Date's local time is an hour off. Ask macOS for the UTC offset.
+// (2023), so Date's local time is an hour off. Ask macOS for the UTC offset, both for
+// the Mac's own zone (sidebar clock) and the terminal clock's zone.
 const osOffset = { minutes: null, at: 0 };
-function refreshOsOffset(onChange) {
-  if (Date.now() - osOffset.at < 10 * 60 * 1000) return;
-  osOffset.at = Date.now();
+const zoneOffset = { minutes: null, at: 0, zone: null };
+function refreshOffset(offset, zone, onChange) {
+  if (offset.zone !== zone) Object.assign(offset, { minutes: null, at: 0, zone });
+  if (Date.now() - offset.at < 10 * 60 * 1000) return;
+  offset.at = Date.now();
+  const env = zone ? Object.assign({}, process.env, { TZ: zone }) : process.env;
   try {
-    require('child_process').execFile('date', ['+%z'], { timeout: 1000 }, (err, out) => {
+    require('child_process').execFile('date', ['+%z'], { timeout: 1000, env }, (err, out) => {
+      if (offset.zone !== zone) return; // the zone changed while date was running
       const m = !err && String(out).trim().match(/^([+-])(\d\d)(\d\d)$/);
       const minutes = m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : null;
-      if (minutes !== osOffset.minutes) { osOffset.minutes = minutes; if (onChange) onChange(); }
+      if (minutes !== offset.minutes) { offset.minutes = minutes; if (onChange) onChange(); }
     });
   } catch (e) { /* keep the last known offset */ }
+}
+
+function refreshOffsets(onChange) {
+  refreshOffset(osOffset, undefined, onChange);
+  const zone = options().terminalClock;
+  if (zone) refreshOffset(zoneOffset, zone, onChange);
+}
+
+// "Cairo 1:05 PM", or '' while the zone's offset is unknown.
+function zoneClockText(ms) {
+  if (zoneOffset.minutes == null) return '';
+  const time = new Date(ms + zoneOffset.minutes * 60000)
+    .toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+  return `${zoneOffset.zone.split('/').pop().replace(/_/g, ' ')} ${time}`;
 }
 
 function clockText(ms) {
@@ -520,6 +540,12 @@ body.dd-collapsed & .dd-actions .dd-btn { width: 32px; height: 28px; font-size: 
 body.dd-collapsed & .dd-actions .dd-btn:hover { background: var(--dd-active); }
 body.dd-collapsed & .dd-actions .dd-btn:last-child { margin: 2px 0 0; color: var(--dd-accent); }
 
+/* Terminal clock: sits in the terminal's 14px top padding, so it never covers output */
+.dd-termclock {
+  position: fixed; top: 1px; right: 18px; height: 13px; line-height: 13px; pointer-events: none;
+  font-family: var(--dd-mono); font-size: 10.5px; color: var(--dd-dim); white-space: nowrap;
+}
+
 /* Theme picker: opens next to the sidebar, over the terminal */
 .dd-themes {
   position: fixed; left: calc(var(--dd-w) + 10px); bottom: 12px; width: 270px; box-sizing: border-box;
@@ -609,7 +635,7 @@ exports.decorateTabs = (Tabs, { React }) => {
       document.body.classList.toggle('dd-collapsed', this.state.collapsed);
       this.timer = setInterval(this.tick, 10000);
       this.gifTimer = setInterval(() => this.nextGif(), Math.max(3, Number(options().gifSeconds) || 15) * 1000);
-      refreshOsOffset(this.onOffset);
+      refreshOffsets(this.onOffset);
       this.refit();
       this.refreshGit();
     }
@@ -638,7 +664,7 @@ exports.decorateTabs = (Tabs, { React }) => {
     }
 
     tick() {
-      refreshOsOffset(this.onOffset);
+      refreshOffsets(this.onOffset);
       this.setState({ now: Date.now(), sys: systemLoad() });
       if (document.hasFocus()) this.refreshGit(); // skip background git polling while Hyper is unfocused
     }
@@ -834,6 +860,7 @@ exports.decorateTabs = (Tabs, { React }) => {
           h('button', { className: 'dd-btn', title: 'New tab (⌘T)', onClick: this.action('tab:new') }, G.add)),
         h('ul', { className: 'dd-list' }, tabs.map((tab, i) => this.renderTab(tab, i))),
         this.renderFooter(info),
+        options().terminalClock ? h('div', { className: 'dd-termclock' }, zoneClockText(this.state.now)) : null,
         this.state.themes ? this.renderThemes() : null);
     }
   }

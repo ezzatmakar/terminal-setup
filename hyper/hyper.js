@@ -65,6 +65,7 @@ module.exports = {
       gifSeconds: 15,        // sidebar GIFs (files in hyper-devdeck/gifs) rotate every N seconds; click for next
       gifHeight: 120,        // every GIF is cropped to this height at the sidebar width
       play: false,           // strip under the terminals: "chase" (cat vs rat), "spider" (spider vs ants), "snake", or false
+      terminalClock: "Africa/Cairo",  // clock at the terminal's top right: any time zone name, or false
       // Sidebar tab icons. Key = icon kind: built-in (dir, shell, server, claude, ai, node, php,
       // laravel, git, docker, python, editor, db, brew, ruby, rust, go, java, cloud, monitor, cmd)
       // or a new name. Value = a Nerd Font glyph (nerdfonts.com/cheat-sheet), or
