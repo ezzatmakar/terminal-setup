@@ -3,8 +3,8 @@
 default_layout "warp"
 default_mode "locked"
 default_shell "/bin/zsh"
-theme "night-violet"
-pane_frames false
+theme "retro-wave"
+pane_frames true
 styled_underlines true
 auto_layout true
 simplified_ui true
@@ -65,3 +65,6 @@ themes {
         orange "#4a3d78"
     }
 }
+theme_dark "ayu-mirage"
+theme_light "ayu-mirage"
+explicit_theme_hue "dark"
