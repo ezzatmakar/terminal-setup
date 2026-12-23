@@ -8,7 +8,7 @@
 // Options (in ~/.hyper.js → config.devdeck): sidebarWidth, collapsedWidth,
 // sidebarColor, surfaceColor, activeColor, dimColor, mutedColor, showStats,
 // showPet, gifSeconds, gifHeight, play ('chase' | 'spider' | 'snake' | false), playHeight,
-// icons (see userIcons).
+// icons (see userIcons), themes (see themes.js).
 //
 // Editing this file: Hyper's main process caches it (it builds the CSS), so run
 // Plugins › Update All Now, then Cmd+Shift+R. Cmd+Shift+R alone only reloads the sidebar code.
@@ -36,7 +36,7 @@ const G = {
   brew: '', ai: '\u{f06a9}', ruby: '', rust: '', go: '',
   java: '', cloud: '', monitor: '', close: '',
   add: '', splitRight: '', splitDown: '', collapse: '',
-  expand: '', cpu: '', clock: '', claude: '✻',
+  palette: '\u{f03d8}', expand: '', cpu: '', clock: '', claude: '✻',
 };
 
 // Icon colour per kind (CSS variables defined below)
@@ -302,6 +302,10 @@ function buildCSS(cfg) {
 }
 body.dd-collapsed & { --dd-w: ${o.collapsedWidth}px; }
 
+/* Hyper paints the body once and loses it on Cmd+Shift+R, which would show the hyper.js
+   color around the terminals of a window with its own theme */
+body.dd-on & .hyper_main { background: ${cfg.backgroundColor || '#282a36'}; }
+
 /* Layout: header becomes a left sidebar, terminals shift right */
 body.dd-on & .header_header.header_header {
   top: 0; left: 0; bottom: 0; right: auto;
@@ -415,18 +419,129 @@ body.dd-on & .terms_terms.terms_terms { margin-top: 0 !important; left: var(--dd
 .dd-actions { display: flex; gap: 2px; margin: 2px -6px 0; }
 .dd-actions .dd-btn:last-child { margin-left: auto; }
 
-/* Collapsed (icons only) */
-body.dd-collapsed & .dd-text, body.dd-collapsed & .dd-kbd, body.dd-collapsed & .dd-close,
-body.dd-collapsed & .dd-label, body.dd-collapsed & .dd-clock, body.dd-collapsed & .dd-foot .v,
-body.dd-collapsed & .dd-meter, body.dd-collapsed & .dd-row-git, body.dd-collapsed & .dd-pet { display: none !important; }
-body.dd-collapsed & .dd-head { justify-content: center; padding: 6px 0; }
-body.dd-collapsed & .dd-head .dd-btn { margin-left: 0; }
-body.dd-collapsed & .dd-tab { justify-content: center; padding: 8px 0; }
-body.dd-collapsed & .dd-ico { flex-basis: 30px; height: 30px; font-size: 16px; }
-body.dd-collapsed & .dd-dot { left: 18px; }
-body.dd-collapsed & .dd-foot { align-items: center; padding: 10px 0 12px; }
-body.dd-collapsed & .dd-actions { flex-direction: column; margin: 0; }
-body.dd-collapsed & .dd-actions .dd-btn:last-child { margin-left: 0; }
+/* Collapsed rail: tinted icon tiles, keycap numbers, ring gauges; tooltips carry the detail */
+body.dd-collapsed & .dd-text, body.dd-collapsed & .dd-close, body.dd-collapsed & .dd-label,
+body.dd-collapsed & .dd-clock, body.dd-collapsed & .dd-row .v, body.dd-collapsed & .dd-meter,
+body.dd-collapsed & .dd-pet { display: none !important; }
+
+/* New tab: dashed "drop a session here" tile with the count as a badge */
+body.dd-collapsed & .dd-head { position: relative; justify-content: center; padding: 2px 0 12px; }
+body.dd-collapsed & .dd-head .dd-btn {
+  margin-left: 0; width: 40px; height: 40px; border-radius: 12px; font-size: 16px;
+  background: transparent; color: var(--dd-dim); border: 1.5px dashed var(--dd-border);
+  transition: all .15s ease;
+}
+body.dd-collapsed & .dd-head .dd-btn:hover {
+  border-style: solid; border-color: var(--dd-accent); color: var(--dd-accent);
+  background: ${tint(accent, 0.1)}; transform: rotate(90deg);
+}
+body.dd-collapsed & .dd-count {
+  position: absolute; top: -4px; left: calc(50% + 11px); z-index: 2; pointer-events: none;
+  min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 0;
+  background: var(--dd-accent); color: var(--dd-bg); box-shadow: 0 0 0 3px var(--dd-bg);
+}
+
+/* Tabs: 40px tiles tinted with their own icon colour */
+body.dd-collapsed & .dd-list { padding: 4px 0 8px; }
+body.dd-collapsed & .dd-tab {
+  width: 44px; height: 44px; margin: 4px auto 12px; padding: 0; justify-content: center;
+  background: transparent !important; box-shadow: none !important; border-radius: 12px;
+}
+body.dd-collapsed & .dd-ico {
+  position: relative; isolation: isolate; flex: 0 0 auto; width: 40px; height: 40px;
+  border-radius: 12px; font-size: 18px; background: transparent !important;
+  opacity: .62; transition: opacity .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+body.dd-collapsed & .dd-ico::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: currentColor; opacity: .1; transition: opacity .15s ease;
+}
+body.dd-collapsed & .dd-tab:hover .dd-ico { opacity: .95; transform: translateY(-1px); }
+body.dd-collapsed & .dd-tab:hover .dd-ico::after { opacity: .16; }
+body.dd-collapsed & .dd-tab.is-active .dd-ico {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--dd-bg), 0 0 0 3.5px currentColor, 0 8px 22px -6px currentColor;
+}
+body.dd-collapsed & .dd-tab.is-active .dd-ico::after { opacity: .2; }
+body.dd-collapsed & .dd-tab.is-active::before { left: -17px; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; }
+
+/* ⌘N as a little keycap on the tile corner */
+body.dd-collapsed & .dd-kbd, body.dd-collapsed & .dd-tab:hover .dd-kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  position: absolute; left: 50%; bottom: -7px; z-index: 2; transform: translateX(-50%);
+  min-width: 22px; height: 14px; padding: 0 4px; box-sizing: border-box;
+  border: 0; border-radius: 5px; font-size: 9px; font-weight: 600; line-height: 1;
+  background: var(--dd-surface); color: var(--dd-muted);
+  box-shadow: 0 0 0 2px var(--dd-bg), inset 0 -1px 0 rgba(0,0,0,.35);
+}
+body.dd-collapsed & .dd-tab:hover .dd-kbd, body.dd-collapsed & .dd-tab.is-active .dd-kbd { color: var(--dd-fg); }
+
+/* Status: activity = dot, running = spinning arc */
+body.dd-collapsed & .dd-dot { left: auto; right: -1px; top: -1px; z-index: 2; width: 8px; height: 8px; border: 0; box-shadow: 0 0 0 2.5px var(--dd-bg); }
+body.dd-collapsed & .dd-dot.running {
+  width: 11px; height: 11px; box-sizing: border-box; background: var(--dd-bg);
+  border: 2px solid ${tint(c.green || '#50fa7b', 0.25)}; border-top-color: var(--dd-green);
+  animation: dd-spin .9s linear infinite;
+}
+@keyframes dd-spin { to { transform: rotate(360deg); } }
+
+/* Footer: a compact status dock + action column */
+body.dd-collapsed & .dd-foot { align-items: center; gap: 8px; padding: 10px 0 12px; }
+body.dd-collapsed & .dd-row {
+  flex: 0 0 auto; justify-content: center; width: 40px; height: 34px; padding: 0;
+  border-radius: 10px; background: var(--dd-surface); position: relative;
+}
+body.dd-collapsed & .dd-row:hover { background: var(--dd-active); }
+body.dd-collapsed & .dd-row .i { flex: 0 0 auto; font-size: 14px; color: var(--dd-dim); }
+body.dd-collapsed & .dd-row-git .i { color: var(--dd-green); }
+body.dd-collapsed & .dd-row-git.is-dirty .i { color: var(--dd-yellow); }
+body.dd-collapsed & .dd-row-git .i[data-n]::after {
+  content: attr(data-n); position: absolute; top: -5px; right: -5px;
+  min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 8px;
+  font: 700 9px/15px var(--dd-mono); text-align: center;
+  background: var(--dd-yellow); color: var(--dd-bg); box-shadow: 0 0 0 2px var(--dd-bg);
+}
+/* CPU: ring gauge around the chip icon */
+body.dd-collapsed & .dd-row-cpu { background: transparent; }
+body.dd-collapsed & .dd-row-cpu::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  background: conic-gradient(var(--dd-load-c, var(--dd-green)) calc(var(--dd-load, 0) * 1%), var(--dd-surface) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+}
+body.dd-collapsed & .dd-row-cpu .i { font-size: 12px; }
+body.dd-collapsed & .dd-actions {
+  flex-direction: column; align-items: center; gap: 2px; margin: 0; padding: 4px;
+  border-radius: 12px; background: var(--dd-surface);
+}
+body.dd-collapsed & .dd-actions .dd-btn { width: 32px; height: 28px; font-size: 14px; border-radius: 8px; }
+body.dd-collapsed & .dd-actions .dd-btn:hover { background: var(--dd-active); }
+body.dd-collapsed & .dd-actions .dd-btn:last-child { margin: 2px 0 0; color: var(--dd-accent); }
+
+/* Theme picker: opens next to the sidebar, over the terminal */
+.dd-themes {
+  position: fixed; left: calc(var(--dd-w) + 10px); bottom: 12px; width: 270px; box-sizing: border-box;
+  max-height: calc(100vh - 24px); overflow-y: auto; padding: 6px; border-radius: 12px;
+  background: var(--dd-bg); border: 1px solid var(--dd-border); box-shadow: 0 12px 40px rgba(0,0,0,.5);
+}
+.dd-themes-head {
+  padding: 5px 8px 7px; font-size: 10px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--dd-muted);
+}
+.dd-theme {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--dd-dim); cursor: pointer; outline: none;
+  font-family: var(--dd-sans); font-size: 12.5px; text-align: left; white-space: nowrap;
+}
+.dd-theme:hover { background: var(--dd-hover); color: var(--dd-fg); }
+.dd-theme.is-on { background: var(--dd-active); color: var(--dd-fg); font-weight: 600; }
+.dd-swatch {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 6px;
+  border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.dd-swatch > i { width: 6px; height: 6px; border-radius: 50%; }
 
 /* Terminal polish */
 /* Dim inactive split panes (the inner .term_wrapper never gets .term_active, so skip it) */
@@ -445,17 +560,31 @@ function buildTermCSS(cfg) {
 `;
 }
 
+// Marks where the plugin's CSS starts, so a window theme can swap it for its own.
+const CSS_MARK = '/* devdeck */';
+
+function withCSS(config) {
+  const own = (css) => (css || '').split(CSS_MARK)[0] + CSS_MARK;
+  return Object.assign({}, config, {
+    css: own(config.css) + buildCSS(config),
+    termCSS: own(config.termCSS) + buildTermCSS(config),
+  });
+}
+
 exports.decorateConfig = (config) => {
   try {
-    return Object.assign({}, config, {
-      css: (config.css || '') + buildCSS(config),
-      termCSS: (config.termCSS || '') + buildTermCSS(config),
-    });
+    return withCSS(config);
   } catch (e) {
     console.error('[devdeck] decorateConfig failed', e);
     return config;
   }
 };
+
+// ── Per-window themes (themes.js) ───────────────────────────────────────────
+// Evicted from the cache like term.js, so edits reload.
+delete require.cache[require.resolve('./themes')];
+const themes = require('./themes');
+exports.middleware = themes.middleware(withCSS);
 
 // ── Sidebar ─────────────────────────────────────────────────────────────────
 exports.decorateTabs = (Tabs, { React }) => {
@@ -465,11 +594,12 @@ exports.decorateTabs = (Tabs, { React }) => {
   class Sidebar extends React.Component {
     constructor(props) {
       super(props);
-      this.state = { collapsed: readCollapsed(), git: null, gitDir: null, now: Date.now(), sys: systemLoad(), gifs: listGifs(), gif: 0 };
+      this.state = { collapsed: readCollapsed(), git: null, gitDir: null, now: Date.now(), sys: systemLoad(), gifs: listGifs(), gif: 0, themes: null };
       this.lastPath = {}; // tab uid → last folder seen at the prompt
       this.gitSeq = 0;
       this.activeDir = null;
       this.tick = this.tick.bind(this);
+      this.closeThemes = this.closeThemes.bind(this);
       this.onOffset = () => { if (this.mounted) this.setState({ now: Date.now() }); };
     }
 
@@ -488,6 +618,7 @@ exports.decorateTabs = (Tabs, { React }) => {
       this.mounted = false;
       clearInterval(this.timer);
       clearInterval(this.gifTimer);
+      this.listenForClose(false);
       document.body.classList.remove('dd-on', 'dd-collapsed');
       this.refit();
     }
@@ -538,6 +669,46 @@ exports.decorateTabs = (Tabs, { React }) => {
       document.body.classList.toggle('dd-collapsed', collapsed);
       this.setState({ collapsed });
       this.refit();
+    }
+
+    // The picker stays open while you try themes; a click elsewhere or any key closes it.
+    toggleThemes() {
+      if (this.state.themes) { this.closeThemes(); return; }
+      this.setState({ themes: themes.list(window.config.getConfig()) });
+      this.listenForClose(true);
+    }
+
+    closeThemes(e) {
+      if (e && e.type === 'mousedown' && e.target.closest && e.target.closest('.dd-themes, .dd-themes-btn')) return;
+      if (e && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); }
+      this.listenForClose(false);
+      this.setState({ themes: null });
+    }
+
+    listenForClose(on) {
+      const change = on ? 'addEventListener' : 'removeEventListener';
+      window[change]('mousedown', this.closeThemes, true);
+      window[change]('keydown', this.closeThemes, true);
+    }
+
+    pickTheme(name) {
+      try { themes.select(name); } catch (e) { console.error('[devdeck] could not switch theme', e); }
+      this.forceUpdate();
+      // window.focusActiveTerm throws after a Cmd+Shift+R, so focus the terminal directly.
+      const input = document.querySelector('.term_active .xterm-helper-textarea');
+      if (input) input.focus();
+    }
+
+    renderThemes() {
+      const on = themes.current();
+      return h('div', { className: 'dd-themes', onDoubleClick: (e) => e.stopPropagation() },
+        h('div', { className: 'dd-themes-head' }, 'Theme for this window'),
+        this.state.themes.map(({ name, label, cfg }) => h('button', {
+          key: name || '', className: `dd-theme${name === on ? ' is-on' : ''}`, onClick: () => this.pickTheme(name),
+        },
+          h('span', { className: 'dd-swatch', style: { background: cfg.backgroundColor } },
+            ['red', 'green', 'yellow', 'blue', 'magenta'].map((c) => h('i', { key: c, style: { background: cfg.colors[c] } }))),
+          label)));
     }
 
     action(name) {
@@ -601,8 +772,12 @@ exports.decorateTabs = (Tabs, { React }) => {
           h('span', { className: 'v' }, dirLabel)),
       ];
       if (git) {
-        rows.push(h('div', { className: 'dd-row dd-row-git', key: 'git' },
-          h('span', { className: 'i dd-branch' }, G.branch),
+        rows.push(h('div', {
+          className: `dd-row dd-row-git${git.changes ? ' is-dirty' : ''}`,
+          key: 'git',
+          title: `${git.branch}${git.changes ? ` · ${git.changes} changed` : ' · clean'}${git.ahead ? ` · ⇡${git.ahead}` : ''}${git.behind ? ` · ⇣${git.behind}` : ''}`,
+        },
+          h('span', { className: 'i dd-branch', 'data-n': git.changes ? String(git.changes > 99 ? '99+' : git.changes) : undefined }, G.branch),
           h('span', { className: 'v' },
             h('span', { className: 'dd-branch' }, git.branch),
             git.changes ? h('span', { className: 'dd-dirty' }, `  ● ${git.changes}`) : h('span', { className: 'dd-clean' }, '  ✓'),
@@ -611,7 +786,10 @@ exports.decorateTabs = (Tabs, { React }) => {
       }
       if (options().showStats && sys) {
         const color = sys.pct > 80 ? 'var(--dd-red)' : sys.pct > 50 ? 'var(--dd-yellow)' : 'var(--dd-green)';
-        rows.push(h('div', { className: 'dd-row', key: 'cpu', title: `Load average (1 min): ${sys.load.toFixed(2)}` },
+        rows.push(h('div', {
+          className: 'dd-row dd-row-cpu', key: 'cpu', title: `Load average (1 min): ${sys.load.toFixed(2)} · ${sys.pct}%`,
+          style: { '--dd-load': Math.max(3, sys.pct), '--dd-load-c': color },
+        },
           h('span', { className: 'i' }, G.cpu),
           h('span', { className: 'dd-meter' }, h('i', { style: { width: `${Math.max(3, sys.pct)}%`, background: color } })),
           h('span', { className: 'v' }, `${sys.load.toFixed(1)}`)));
@@ -628,6 +806,10 @@ exports.decorateTabs = (Tabs, { React }) => {
       rows.push(h('div', { className: 'dd-actions', key: 'actions' },
         h('button', { className: 'dd-btn', title: 'Split right (⌘D)', onClick: this.action('pane:splitRight') }, G.splitRight),
         h('button', { className: 'dd-btn', title: 'Split down (⇧⌘D)', onClick: this.action('pane:splitDown') }, G.splitDown),
+        h('button', {
+          className: 'dd-btn dd-themes-btn', title: 'Theme for this window',
+          onClick: (e) => { e.stopPropagation(); this.toggleThemes(); },
+        }, G.palette),
         h('button', {
           className: 'dd-btn',
           title: this.state.collapsed ? 'Expand sidebar' : 'Collapse sidebar',
@@ -651,7 +833,8 @@ exports.decorateTabs = (Tabs, { React }) => {
           h('span', { className: 'dd-count' }, String(tabs.length)),
           h('button', { className: 'dd-btn', title: 'New tab (⌘T)', onClick: this.action('tab:new') }, G.add)),
         h('ul', { className: 'dd-list' }, tabs.map((tab, i) => this.renderTab(tab, i))),
-        this.renderFooter(info));
+        this.renderFooter(info),
+        this.state.themes ? this.renderThemes() : null);
     }
   }
 
@@ -687,7 +870,7 @@ delete require.cache[require.resolve('./play')];
 
 function playColors() {
   let cfg = {};
-  try { cfg = window.config.getConfig(); } catch (e) { /* defaults */ }
+  try { cfg = themes.recolor(window.config.getConfig(), themes.current()); } catch (e) { /* defaults */ }
   const c = cfg.colors || {};
   return {
     ground: cfg.borderColor || '#343746',
@@ -706,4 +889,4 @@ delete require.cache[require.resolve('./term')];
 exports.decorateTerm = require('./term').decorateTerm;
 
 // Exposed for tests
-exports._internal = { parseTitle, basename, parentDir, buildCSS, clockText, osOffset };
+exports._internal = { parseTitle, basename, parentDir, buildCSS, withCSS, clockText, osOffset };

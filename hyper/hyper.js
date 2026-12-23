@@ -75,6 +75,12 @@ module.exports = {
         // node: { glyph: "\u{f0399}", color: "green" },
         // k8s: { glyph: "\u{f10fe}", color: "cyan", commands: ["kubectl", "k9s"] },
       },
+      // Extra themes for the palette button, which sets the theme of one window (new windows
+      // use the colors above). Built-in ones are in hyper-devdeck/palettes.js; copy that shape.
+      // Colors you leave out come from this file.
+      themes: {
+        // prod: { label: "Production", backgroundColor: "#2a1215", devdeck: { sidebarColor: "#1f0d10" } },
+      },
     },
 
     // ── Shell & behaviour ───────────────────────────────────────────────────
