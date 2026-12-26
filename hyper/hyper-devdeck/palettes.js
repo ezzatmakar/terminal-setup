@@ -25,84 +25,12 @@ module.exports = {
     },
     devdeck: { sidebarColor: '#1e1f2b', surfaceColor: '#282a3a', activeColor: '#3a3d4b', dimColor: '#b2b9bd', mutedColor: '#9197a1' },
   },
-  bunker: {
-    label: 'Bunker',
-    foregroundColor: '#ced5e5', backgroundColor: '#0b1015', selectionColor: 'rgba(151, 167, 200, 0.25)',
-    borderColor: '#18222d', cursorColor: '#ffd300', cursorAccentColor: '#0b1015',
-    colors: {
-      black: '#18222d', red: '#fb467b', green: '#c3e88d', yellow: '#ffcc00',
-      blue: '#61afef', magenta: '#cb6cfe', cyan: '#56d6d6', white: '#ced5e5',
-      lightBlack: '#7f8899', lightRed: '#ff7a9c', lightGreen: '#d6f2ae', lightYellow: '#ffe066',
-      lightBlue: '#8cc6f5', lightMagenta: '#dc9bff', lightCyan: '#8ae6e6', lightWhite: '#ffffff',
-    },
-    devdeck: { sidebarColor: '#080c10', surfaceColor: '#121a22', activeColor: '#18222d', dimColor: '#97a7c8', mutedColor: '#8290ad' },
-  },
-  // getomni/visual-studio-code, with a real red (official ANSI red is pink), a visible
-  // black and a lighter gray for autosuggestions.
-  omni: {
-    label: 'Omni',
-    foregroundColor: '#e1e1e6', backgroundColor: '#191622', selectionColor: 'rgba(90, 75, 129, 0.45)',
-    borderColor: '#2a2438', cursorColor: '#e1e1e6', cursorAccentColor: '#191622',
-    colors: {
-      black: '#2a2438', red: '#e96379', green: '#67e480', yellow: '#e7de79',
-      blue: '#78d1e1', magenta: '#988bc7', cyan: '#a1efe4', white: '#e1e1e6',
-      lightBlack: '#8a8cab', lightRed: '#ed4556', lightGreen: '#00f769', lightYellow: '#e7de79',
-      lightBlue: '#78d1e1', lightMagenta: '#988bc7', lightCyan: '#a4ffff', lightWhite: '#f7f7fb',
-    },
-    devdeck: { sidebarColor: '#13111b', surfaceColor: '#201b2d', activeColor: '#2a2438', dimColor: '#b4b1c6', mutedColor: '#8a8cab' },
-  },
-  dracula: {
-    label: 'Dracula',
-    foregroundColor: '#f8f8f2', backgroundColor: '#282a36', selectionColor: 'rgba(189, 147, 249, 0.30)',
-    borderColor: '#44475a', cursorColor: '#ff79c6', cursorAccentColor: '#282a36',
-    colors: {
-      black: '#21222c', red: '#ff6e6e', green: '#50fa7b', yellow: '#f1fa8c',
-      blue: '#bd93f9', magenta: '#ff79c6', cyan: '#8be9fd', white: '#f8f8f2',
-      lightBlack: '#8995bb', lightRed: '#ff8a8a', lightGreen: '#69ff94', lightYellow: '#ffffa5',
-      lightBlue: '#d6acff', lightMagenta: '#ff92df', lightCyan: '#a4ffff', lightWhite: '#ffffff',
-    },
-    devdeck: { sidebarColor: '#21222c', surfaceColor: '#282a36', activeColor: '#343746', dimColor: '#a9b1cd', mutedColor: '#8995bb' },
-  },
 
   // From terminalthemes.com/themes?tone=dark&tags=neon. Text the site has too dark to read
   // on its background is lightened (3:1 colors, 4.5:1 foreground and gray); selection and
   // sidebar shades are derived, since Hyper can't recolor selected text.
-  'scarlet-protocol': {
-    label: 'Cyberpunk Scarlet Protocol',
-    foregroundColor: '#e83163', backgroundColor: '#101116', selectionColor: 'rgba(118, 255, 159, 0.30)',
-    borderColor: '#2e232a', cursorColor: '#76ff9f', cursorAccentColor: '#101116',
-    colors: {
-      black: '#2e232a', red: '#ff0051', green: '#01dc84', yellow: '#faf945',
-      blue: '#0271b6', magenta: '#c930c7', cyan: '#00c5c7', white: '#c7c7c7',
-      lightBlack: '#7e7e7e', lightRed: '#ff6e67', lightGreen: '#60fa68', lightYellow: '#fffc67',
-      lightBlue: '#6871ff', lightMagenta: '#bd35ec', lightCyan: '#60fdff', lightWhite: '#ffffff',
-    },
-    devdeck: { sidebarColor: '#0c0c10', surfaceColor: '#1d181f', activeColor: '#2e232a', dimColor: '#dc6788', mutedColor: '#7e7e7e' },
-  },
-  cyberpunk: {
-    label: 'Cyberpunk',
-    foregroundColor: '#e5e5e5', backgroundColor: '#332a57', selectionColor: 'rgba(33, 246, 188, 0.30)',
-    borderColor: '#4c446b', cursorColor: '#21f6bc', cursorAccentColor: '#332a57',
-    colors: {
-      black: '#000000', red: '#ff7092', green: '#00fbac', yellow: '#fffa6a',
-      blue: '#00bfff', magenta: '#df95ff', cyan: '#86cbfe', white: '#ffffff',
-      lightBlack: '#9a9a9a', lightRed: '#ff8aa4', lightGreen: '#21f6bc', lightYellow: '#fff787',
-      lightBlue: '#1bccfd', lightMagenta: '#e6aefe', lightCyan: '#99d6fc', lightWhite: '#ffffff',
-    },
-    devdeck: { sidebarColor: '#251e3f', surfaceColor: '#3e3560', activeColor: '#4c446b', dimColor: '#c1c0c9', mutedColor: '#9a9a9a' },
-  },
-  'cyberpunk-icy': {
-    label: 'Cyberpunk Icy',
-    foregroundColor: '#d4b3f7', backgroundColor: '#0a0a0f', selectionColor: 'rgba(0, 255, 255, 0.30)',
-    borderColor: '#27252e', cursorColor: '#00ffff', cursorAccentColor: '#0a0a0f',
-    colors: {
-      black: '#27252e', red: '#ff0055', green: '#00ff9f', yellow: '#fffc00',
-      blue: '#7b2fff', magenta: '#ff00ff', cyan: '#00ffff', white: '#d4b3f7',
-      lightBlack: '#7676a6', lightRed: '#ff3377', lightGreen: '#33ffb2', lightYellow: '#fffe33',
-      lightBlue: '#9955ff', lightMagenta: '#ff55ff', lightCyan: '#55ffff', lightWhite: '#ffffff',
-    },
-    devdeck: { sidebarColor: '#07070b', surfaceColor: '#16151c', activeColor: '#27252e', dimColor: '#ac91c9', mutedColor: '#7676a6' },
-  },
+  // Electron is darker and more saturated than on the site;
+  // Cobalt Neon uses green only for ANSI green, not for text and blue.
   'blade-runner': {
     label: 'Blade Runner',
     foregroundColor: '#e8eef5', backgroundColor: '#141a28', selectionColor: 'rgba(255, 40, 112, 0.30)',
@@ -117,15 +45,15 @@ module.exports = {
   },
   'electron-highlighter': {
     label: 'Electron Highlighter',
-    foregroundColor: '#a5b6d4', backgroundColor: '#23283d', selectionColor: 'rgba(165, 182, 212, 0.30)',
-    borderColor: '#3a3f53', cursorColor: '#a5b6d4', cursorAccentColor: '#23283d',
+    foregroundColor: '#d3e0fa', backgroundColor: '#141829', selectionColor: 'rgba(165, 182, 212, 0.30)',
+    borderColor: '#303755', cursorColor: '#d3e0fa', cursorAccentColor: '#141829',
     colors: {
-      black: '#3a3f53', red: '#ff6c8d', green: '#00ffc3', yellow: '#ffebb1',
-      blue: '#77abff', magenta: '#daa4f4', cyan: '#00e5ff', white: '#7187b7',
-      lightBlack: '#8190bc', lightRed: '#ff6c8d', lightGreen: '#00ffc3', lightYellow: '#ffebb1',
-      lightBlue: '#77abff', lightMagenta: '#daa4f4', lightCyan: '#00e5ff', lightWhite: '#c3cde2',
+      black: '#303755', red: '#ff4773', green: '#00ffbf', yellow: '#ffdb70',
+      blue: '#4a90ff', magenta: '#d27aff', cyan: '#00e1ff', white: '#d3e0fa',
+      lightBlack: '#8f9fce', lightRed: '#ff7d9b', lightGreen: '#66ffd9', lightYellow: '#ffe9a3',
+      lightBlue: '#85b5ff', lightMagenta: '#e3abff', lightCyan: '#7af0ff', lightWhite: '#ffffff',
     },
-    devdeck: { sidebarColor: '#191d2c', surfaceColor: '#2d3247', activeColor: '#3a3f53', dimColor: '#9facc3', mutedColor: '#8190bc' },
+    devdeck: { sidebarColor: '#0e111e', surfaceColor: '#1d2238', activeColor: '#303755', dimColor: '#b9c7e6', mutedColor: '#8f9fce' },
   },
   'emerald-synth': {
     label: 'Emerald Synth',
@@ -141,15 +69,15 @@ module.exports = {
   },
   'cobalt-neon': {
     label: 'Cobalt Neon',
-    foregroundColor: '#8ff586', backgroundColor: '#142838', selectionColor: 'rgba(196, 32, 111, 0.30)',
-    borderColor: '#2b434a', cursorColor: '#c4206f', cursorAccentColor: '#142838',
+    foregroundColor: '#e3eef5', backgroundColor: '#142838', selectionColor: 'rgba(196, 32, 111, 0.40)',
+    borderColor: '#2b434a', cursorColor: '#ff2e93', cursorAccentColor: '#142838',
     colors: {
-      black: '#2b434a', red: '#ff2320', green: '#3ba5ff', yellow: '#e9e75c',
-      blue: '#8ff586', magenta: '#aa31dd', cyan: '#8ff586', white: '#ba46b2',
-      lightBlack: '#fff688', lightRed: '#d4312e', lightGreen: '#8ff586', lightYellow: '#e9f06d',
-      lightBlue: '#3c7dd2', lightMagenta: '#a145ca', lightCyan: '#6cbc67', lightWhite: '#8ff586',
+      black: '#2b434a', red: '#ff5f5c', green: '#8ff586', yellow: '#e9e75c',
+      blue: '#4aa8ff', magenta: '#d05cff', cyan: '#3fe0e8', white: '#d5e3ec',
+      lightBlack: '#88a5b7', lightRed: '#ff8f8d', lightGreen: '#b4faad', lightYellow: '#f4f28c',
+      lightBlue: '#80c3ff', lightMagenta: '#e08fff', lightCyan: '#7ff0f5', lightWhite: '#ffffff',
     },
-    devdeck: { sidebarColor: '#0e1d28', surfaceColor: '#1e3440', activeColor: '#2b434a', dimColor: '#76cc76', mutedColor: '#fff688' },
+    devdeck: { sidebarColor: '#0e1d28', surfaceColor: '#1e3440', activeColor: '#2b434a', dimColor: '#b3c7d4', mutedColor: '#88a5b7' },
   },
   clu: {
     label: 'CLU',
@@ -163,28 +91,127 @@ module.exports = {
     },
     devdeck: { sidebarColor: '#00090f', surfaceColor: '#0e191f', activeColor: '#212a2c', dimColor: '#caac75', mutedColor: '#b26666' },
   },
-  'hax0r-gr33n': {
-    label: 'Hax0r Gr33n',
-    foregroundColor: '#16b10e', backgroundColor: '#020f01', selectionColor: 'rgba(21, 208, 13, 0.30)',
-    borderColor: '#142912', cursorColor: '#15d00d', cursorAccentColor: '#020f01',
+
+  // From github.com/mbadolato/iTerm2-Color-Schemes. Colors under 4.5:1 on the background are
+  // lightened; selection and sidebar shades are derived.
+  outrun: {
+    label: 'Outrun Electric',
+    foregroundColor: '#f2f3f7', backgroundColor: '#0c0a20', selectionColor: 'rgba(30, 168, 252, 0.30)',
+    borderColor: '#2f2d40', cursorColor: '#ff2afc', cursorAccentColor: '#0c0a20',
     colors: {
-      black: '#142912', red: '#15d00d', green: '#15d00d', yellow: '#15d00d',
-      blue: '#15d00d', magenta: '#15d00d', cyan: '#15d00d', white: '#fafafa',
-      lightBlack: '#5d847b', lightRed: '#19e20e', lightGreen: '#19e20e', lightYellow: '#19e20e',
-      lightBlue: '#19e20e', lightMagenta: '#19e20e', lightCyan: '#19e20e', lightWhite: '#fefefe',
+      black: '#2f2d40', red: '#e82c4f', green: '#a7da1e', yellow: '#ffd400',
+      blue: '#1ea8fc', magenta: '#ff2afc', cyan: '#42c6ff', white: '#f2f3f7',
+      lightBlack: '#8797b1', lightRed: '#ef6d85', lightGreen: '#c6e76d', lightYellow: '#ffe359',
+      lightBlue: '#6dc6fd', lightMagenta: '#df85ff', lightCyan: '#84daff', lightWhite: '#ffffff',
     },
-    devdeck: { sidebarColor: '#010b01', surfaceColor: '#091a08', activeColor: '#142912', dimColor: '#14a20c', mutedColor: '#5d847b' },
+    devdeck: { sidebarColor: '#090717', surfaceColor: '#1a182d', activeColor: '#2f2d40', dimColor: '#c4c4cc', mutedColor: '#8797b1' },
   },
-  'hax0r-r3d': {
-    label: 'Hax0r R3d',
-    foregroundColor: '#ed1e1e', backgroundColor: '#200101', selectionColor: 'rgba(176, 13, 13, 0.30)',
-    borderColor: '#3c1313', cursorColor: '#b00d0d', cursorAccentColor: '#200101',
+  synthwave84: {
+    label: "SynthWave '84",
+    foregroundColor: '#f0eff1', backgroundColor: '#2a2139', selectionColor: 'rgba(129, 138, 190, 0.30)',
+    borderColor: '#484055', cursorColor: '#72f1b8', cursorAccentColor: '#2a2139',
     colors: {
-      black: '#3c1313', red: '#bc0e0e', green: '#bc0e0e', yellow: '#bc0e0e',
-      blue: '#bc0e0e', magenta: '#bc0e0e', cyan: '#bc0e0e', white: '#fafafa',
-      lightBlack: '#957373', lightRed: '#ff1111', lightGreen: '#ff1010', lightYellow: '#ff1010',
-      lightBlue: '#ff1010', lightMagenta: '#ff1010', lightCyan: '#ff1010', lightWhite: '#fefefe',
+      black: '#484055', red: '#f97e72', green: '#72f1b8', yellow: '#fede5d',
+      blue: '#818abe', magenta: '#c792ea', cyan: '#f772e0', white: '#fefefe',
+      lightBlack: '#a9aed1', lightRed: '#f88414', lightGreen: '#72f1b8', lightYellow: '#fff951',
+      lightBlue: '#36f9f6', lightMagenta: '#e1acff', lightCyan: '#f937b2', lightWhite: '#ffffff',
     },
-    devdeck: { sidebarColor: '#170101', surfaceColor: '#2c0909', activeColor: '#3c1313', dimColor: '#ea5353', mutedColor: '#957373' },
+    devdeck: { sidebarColor: '#1e1829', surfaceColor: '#362d44', activeColor: '#484055', dimColor: '#c8c6cc', mutedColor: '#a9aed1' },
+  },
+  'tokyo-night': {
+    label: 'Tokyo Night',
+    foregroundColor: '#c0caf5', backgroundColor: '#1a1b26', selectionColor: 'rgba(122, 162, 247, 0.30)',
+    borderColor: '#333545', cursorColor: '#c0caf5', cursorAccentColor: '#1a1b26',
+    colors: {
+      black: '#333545', red: '#f7768e', green: '#9ece6a', yellow: '#e0af68',
+      blue: '#7aa2f7', magenta: '#bb9af7', cyan: '#7dcfff', white: '#a9b1d6',
+      lightBlack: '#9ca0b0', lightRed: '#ff899d', lightGreen: '#9fe044', lightYellow: '#faba4a',
+      lightBlue: '#8db0ff', lightMagenta: '#c7a9ff', lightCyan: '#a4daff', lightWhite: '#ffffff',
+    },
+    devdeck: { sidebarColor: '#13131b', surfaceColor: '#242632', activeColor: '#333545', dimColor: '#9fa7cc', mutedColor: '#9ca0b0' },
+  },
+  'night-owl': {
+    label: 'Night Owl',
+    foregroundColor: '#d6deeb', backgroundColor: '#011627', selectionColor: 'rgba(130, 170, 255, 0.30)',
+    borderColor: '#213444', cursorColor: '#7e57c2', cursorAccentColor: '#011627',
+    colors: {
+      black: '#213444', red: '#ef5350', green: '#22da6e', yellow: '#addb67',
+      blue: '#82aaff', magenta: '#c792ea', cyan: '#21c7a8', white: '#ffffff',
+      lightBlack: '#9a9a9a', lightRed: '#ef5350', lightGreen: '#22da6e', lightYellow: '#ffeb95',
+      lightBlue: '#82aaff', lightMagenta: '#c792ea', lightCyan: '#7fdbca', lightWhite: '#ffffff',
+    },
+    devdeck: { sidebarColor: '#01101c', surfaceColor: '#0e2233', activeColor: '#213444', dimColor: '#abb6c4', mutedColor: '#9a9a9a' },
+  },
+  'shades-of-purple': {
+    label: 'Shades of Purple',
+    foregroundColor: '#ffffff', backgroundColor: '#1e1d40', selectionColor: 'rgba(141, 112, 255, 0.30)',
+    borderColor: '#403f5d', cursorColor: '#fad000', cursorAccentColor: '#1e1d40',
+    colors: {
+      black: '#403f5d', red: '#e65972', green: '#3ad900', yellow: '#ffe700',
+      blue: '#8d70ff', magenta: '#ff3073', cyan: '#00c5c7', white: '#c7c7c7',
+      lightBlack: '#b0b0b0', lightRed: '#fa4437', lightGreen: '#43d426', lightYellow: '#f1d000',
+      lightBlue: '#717aff', lightMagenta: '#ff77ff', lightCyan: '#79e8fb', lightWhite: '#ffffff',
+    },
+    devdeck: { sidebarColor: '#16152e', surfaceColor: '#2c2b4b', activeColor: '#403f5d', dimColor: '#d2d2d9', mutedColor: '#b0b0b0' },
+  },
+  snazzy: {
+    label: 'Snazzy',
+    foregroundColor: '#ebece6', backgroundColor: '#1e1f29', selectionColor: 'rgba(73, 186, 255, 0.30)',
+    borderColor: '#3d3e45', cursorColor: '#e4e4e4', cursorAccentColor: '#1e1f29',
+    colors: {
+      black: '#3d3e45', red: '#fc4346', green: '#50fb7c', yellow: '#f0fb8c',
+      blue: '#49baff', magenta: '#fc4cb4', cyan: '#8be9fe', white: '#ededec',
+      lightBlack: '#aaaaaa', lightRed: '#fc4346', lightGreen: '#50fb7c', lightYellow: '#f0fb8c',
+      lightBlue: '#49baff', lightMagenta: '#fc4cb4', lightCyan: '#8be9fe', lightWhite: '#ffffff',
+    },
+    devdeck: { sidebarColor: '#16161e', surfaceColor: '#2a2b34', activeColor: '#3d3e45', dimColor: '#c2c3c0', mutedColor: '#aaaaaa' },
+  },
+  aura: {
+    label: 'Aura',
+    foregroundColor: '#edecee', backgroundColor: '#15141b', selectionColor: 'rgba(162, 119, 255, 0.30)',
+    borderColor: '#35343b', cursorColor: '#a277ff', cursorAccentColor: '#15141b',
+    colors: {
+      black: '#35343b', red: '#ff6767', green: '#61ffca', yellow: '#ffca85',
+      blue: '#a277ff', magenta: '#a277ff', cyan: '#61ffca', white: '#edecee',
+      lightBlack: '#9f9f9f', lightRed: '#ffca85', lightGreen: '#a277ff', lightYellow: '#ffca85',
+      lightBlue: '#a277ff', lightMagenta: '#a277ff', lightCyan: '#61ffca', lightWhite: '#ffffff',
+    },
+    devdeck: { sidebarColor: '#0f0e13', surfaceColor: '#222128', activeColor: '#35343b', dimColor: '#c2c1c4', mutedColor: '#9f9f9f' },
+  },
+  cobalt2: {
+    label: 'Cobalt2',
+    foregroundColor: '#ffffff', backgroundColor: '#132738', selectionColor: 'rgba(86, 141, 223, 0.30)',
+    borderColor: '#364756', cursorColor: '#f0cc09', cursorAccentColor: '#132738',
+    colors: {
+      black: '#364756', red: '#ff4747', green: '#38de21', yellow: '#ffe50a',
+      blue: '#568ddf', magenta: '#ff3d84', cyan: '#00bbbb', white: '#bbbbbb',
+      lightBlack: '#b4b4b4', lightRed: '#f75158', lightGreen: '#3bd01d', lightYellow: '#edc809',
+      lightBlue: '#7e7eff', lightMagenta: '#ff55ff', lightCyan: '#6ae3fa', lightWhite: '#ffffff',
+    },
+    devdeck: { sidebarColor: '#0e1c28', surfaceColor: '#213444', activeColor: '#364756', dimColor: '#d0d4d7', mutedColor: '#b4b4b4' },
+  },
+  'ayu-dark': {
+    label: 'Ayu Dark',
+    foregroundColor: '#bfbdb6', backgroundColor: '#0b0e14', selectionColor: 'rgba(83, 189, 250, 0.30)',
+    borderColor: '#26282c', cursorColor: '#e6b450', cursorAccentColor: '#0b0e14',
+    colors: {
+      black: '#26282c', red: '#ea6c73', green: '#7fd962', yellow: '#f9af4f',
+      blue: '#53bdfa', magenta: '#cda1fa', cyan: '#90e1c6', white: '#c7c7c7',
+      lightBlack: '#8f8f8f', lightRed: '#f07178', lightGreen: '#aad94c', lightYellow: '#ffb454',
+      lightBlue: '#59c2ff', lightMagenta: '#d2a6ff', lightCyan: '#95e6cb', lightWhite: '#ffffff',
+    },
+    devdeck: { sidebarColor: '#080a0e', surfaceColor: '#16191e', activeColor: '#26282c', dimColor: '#9b9a96', mutedColor: '#8f8f8f' },
+  },
+  'github-hc': {
+    label: 'GitHub Dark High Contrast',
+    foregroundColor: '#ffffff', backgroundColor: '#010409', selectionColor: 'rgba(113, 183, 255, 0.30)',
+    borderColor: '#272a2e', cursorColor: '#71b7ff', cursorAccentColor: '#010409',
+    colors: {
+      black: '#272a2e', red: '#ff9492', green: '#28d751', yellow: '#f0b72f',
+      blue: '#71b7ff', magenta: '#cb9eff', cyan: '#39c5cf', white: '#f0f6fc',
+      lightBlack: '#9ea7b3', lightRed: '#ffb1af', lightGreen: '#4ae168', lightYellow: '#f7c843',
+      lightBlue: '#91cbff', lightMagenta: '#dbb7ff', lightCyan: '#56d4dd', lightWhite: '#ffffff',
+    },
+    devdeck: { sidebarColor: '#010306', surfaceColor: '#101318', activeColor: '#272a2e', dimColor: '#cccdce', mutedColor: '#9ea7b3' },
   },
 };

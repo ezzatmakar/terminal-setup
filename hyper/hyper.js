@@ -47,7 +47,7 @@ module.exports = {
       lightCyan: "#5ad4e6",
       lightWhite: "#ffffff",
     },
-    padding: "14px 18px",
+    padding: "8px 18px 4px",   // top, sides, bottom
     css: "",
     termCSS: "",
 

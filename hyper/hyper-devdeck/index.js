@@ -335,7 +335,7 @@ body.dd-on & .header_header.header_header {
   border-right: 1px solid var(--dd-border);
   box-shadow: 1px 0 24px rgba(0,0,0,0.25);
 }
-body.dd-on & .terms_terms.terms_terms { margin-top: ${o.terminalClock ? 20 : 0}px !important; left: var(--dd-w); animation: none; }
+body.dd-on & .terms_terms.terms_terms { margin-top: ${o.terminalClock ? 14 : 0}px !important; left: var(--dd-w); animation: none; }
 
 /* Sidebar shell */
 .dd-nav {
@@ -543,14 +543,14 @@ body.dd-collapsed & .dd-actions .dd-btn:last-child { margin: 2px 0 0; color: var
 /* Terminal clock: a pill in a strip above the terminal, so it never covers output. The ring
    fills as the hour passes. */
 .dd-termclock {
-  position: fixed; top: 7px; right: 14px; height: 22px; box-sizing: border-box; padding: 0 9px 0 6px;
+  position: fixed; top: 2px; right: 14px; height: 18px; box-sizing: border-box; padding: 0 8px 0 5px;
   display: inline-flex; align-items: center; gap: 7px; pointer-events: none;
-  border-radius: 11px; background: var(--dd-active); border: 1px solid ${tint(accent, 0.22)};
-  font-family: var(--dd-mono); font-size: 12px; font-weight: 600; line-height: 1;
+  border-radius: 9px; background: var(--dd-active); border: 1px solid ${tint(accent, 0.22)};
+  font-family: var(--dd-mono); font-size: 11px; font-weight: 600; line-height: 1;
   font-variant-ligatures: none; color: var(--dd-fg);
 }
 .dd-termclock > i {
-  width: 12px; height: 12px; border-radius: 50%;
+  width: 10px; height: 10px; border-radius: 50%;
   background: conic-gradient(var(--dd-accent) calc(var(--dd-hour) * 1%), ${tint(accent, 0.22)} 0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
 }
